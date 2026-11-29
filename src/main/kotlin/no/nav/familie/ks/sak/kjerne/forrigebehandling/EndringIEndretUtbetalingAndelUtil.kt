@@ -7,6 +7,7 @@ import no.nav.familie.tidslinje.Tidslinje
 import no.nav.familie.tidslinje.tilTidslinje
 import no.nav.familie.tidslinje.utvidelser.kombiner
 import no.nav.familie.tidslinje.utvidelser.kombinerMed
+import java.math.BigDecimal
 import java.time.YearMonth
 
 object EndringIEndretUtbetalingAndelUtil {
@@ -40,9 +41,16 @@ object EndringIEndretUtbetalingAndelUtil {
         val endringerTidslinje =
             nåværendeTidslinje.kombinerMed(forrigeTidslinje) { nåværende, forrige ->
                 val erFulltidsplassIBarnehageAugust2024MedEksplisittAvslag = nåværende?.årsak == Årsak.FULLTIDSPLASS_I_BARNEHAGE_AUGUST_2024 && nåværende.erEksplisittAvslagPåSøknad == true
+                // Allerede utbetalt med prosent > 0 endrer ikke utbetalingen, se AndelTilkjentYtelseMedEndretUtbetalingBehandler
+                val erNyAlleredeUtbetaltSomFortsattSkalUtbetalesMedEksplisittAvslag =
+                    forrige == null &&
+                        nåværende?.årsak == Årsak.ALLEREDE_UTBETALT &&
+                        (nåværende.prosent ?: BigDecimal.ZERO) > BigDecimal.ZERO &&
+                        nåværende.erEksplisittAvslagPåSøknad == true
                 (
                     nåværende?.årsak != forrige?.årsak &&
-                        !erFulltidsplassIBarnehageAugust2024MedEksplisittAvslag
+                        !erFulltidsplassIBarnehageAugust2024MedEksplisittAvslag &&
+                        !erNyAlleredeUtbetaltSomFortsattSkalUtbetalesMedEksplisittAvslag
                 )
             }
 
