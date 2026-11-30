@@ -281,5 +281,112 @@ class EndringIEndretUtbetalingAndelUtilTest {
             assertThat(jan22.førsteDagIInneværendeMåned()).isEqualTo(perioderMedEndring.single().fom)
             assertThat(aug22.sisteDagIInneværendeMåned()).isEqualTo(perioderMedEndring.single().tom)
         }
+
+        @Test
+        fun `skal ikke ha endrede perioder når ny allerede utbetalt med 100 prosent er eksplisitt avslag`() {
+            // Arrange
+            val nåværendeEndretAndel =
+                lagEndretUtbetalingAndel(
+                    prosent = BigDecimal(100),
+                    periodeFom = jan22,
+                    periodeTom = aug22,
+                    årsak = Årsak.ALLEREDE_UTBETALT,
+                    erEksplisittAvslagPåSøknad = true,
+                )
+
+            // Act
+            val perioderMedEndring =
+                EndringIEndretUtbetalingAndelUtil
+                    .lagEndringIEndretUbetalingAndelPerPersonTidslinje(
+                        forrigeEndretAndelerForPerson = emptyList(),
+                        nåværendeEndretAndelerForPerson = listOf(nåværendeEndretAndel),
+                    ).tilPerioder()
+                    .filter { it.verdi == true }
+
+            // Assert
+            assertThat(perioderMedEndring).isEmpty()
+        }
+
+        @Test
+        fun `skal ha endrede perioder når ny allerede utbetalt med eksplisitt avslag har 0 prosent`() {
+            // Arrange
+            val nåværendeEndretAndel =
+                lagEndretUtbetalingAndel(
+                    prosent = BigDecimal.ZERO,
+                    periodeFom = jan22,
+                    periodeTom = aug22,
+                    årsak = Årsak.ALLEREDE_UTBETALT,
+                    erEksplisittAvslagPåSøknad = true,
+                )
+
+            // Act
+            val perioderMedEndring =
+                EndringIEndretUtbetalingAndelUtil
+                    .lagEndringIEndretUbetalingAndelPerPersonTidslinje(
+                        forrigeEndretAndelerForPerson = emptyList(),
+                        nåværendeEndretAndelerForPerson = listOf(nåværendeEndretAndel),
+                    ).tilPerioder()
+                    .filter { it.verdi == true }
+
+            // Assert
+            assertThat(perioderMedEndring).hasSize(1)
+        }
+
+        @Test
+        fun `skal ha endrede perioder når ny allerede utbetalt med 100 prosent ikke er eksplisitt avslag`() {
+            // Arrange
+            val nåværendeEndretAndel =
+                lagEndretUtbetalingAndel(
+                    prosent = BigDecimal(100),
+                    periodeFom = jan22,
+                    periodeTom = aug22,
+                    årsak = Årsak.ALLEREDE_UTBETALT,
+                    erEksplisittAvslagPåSøknad = false,
+                )
+
+            // Act
+            val perioderMedEndring =
+                EndringIEndretUtbetalingAndelUtil
+                    .lagEndringIEndretUbetalingAndelPerPersonTidslinje(
+                        forrigeEndretAndelerForPerson = emptyList(),
+                        nåværendeEndretAndelerForPerson = listOf(nåværendeEndretAndel),
+                    ).tilPerioder()
+                    .filter { it.verdi == true }
+
+            // Assert
+            assertThat(perioderMedEndring).hasSize(1)
+        }
+
+        @Test
+        fun `skal ha endrede perioder når allerede utbetalt med 100 prosent og eksplisitt avslag erstatter en annen årsak`() {
+            // Arrange
+            val barn = randomAktør()
+            val forrigeEndretAndel =
+                lagEndretUtbetalingAndel(
+                    aktører = setOf(barn),
+                    prosent = BigDecimal.ZERO,
+                    periodeFom = jan22,
+                    periodeTom = aug22,
+                    årsak = Årsak.ETTERBETALING_3MND,
+                )
+            val nåværendeEndretAndel =
+                forrigeEndretAndel.copy(
+                    prosent = BigDecimal(100),
+                    årsak = Årsak.ALLEREDE_UTBETALT,
+                    erEksplisittAvslagPåSøknad = true,
+                )
+
+            // Act
+            val perioderMedEndring =
+                EndringIEndretUtbetalingAndelUtil
+                    .lagEndringIEndretUbetalingAndelPerPersonTidslinje(
+                        forrigeEndretAndelerForPerson = listOf(forrigeEndretAndel),
+                        nåværendeEndretAndelerForPerson = listOf(nåværendeEndretAndel),
+                    ).tilPerioder()
+                    .filter { it.verdi == true }
+
+            // Assert
+            assertThat(perioderMedEndring).hasSize(1)
+        }
     }
 }
