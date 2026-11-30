@@ -1,7 +1,6 @@
 package no.nav.familie.ks.sak.kjerne.brev.mottaker
 
 import no.nav.familie.kontrakter.felles.Ressurs
-import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.BrevmottakerDto
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.config.BehandlerRolle
@@ -31,7 +30,7 @@ class BrevmottakerController(
     fun leggTilBrevmottaker(
         @PathVariable behandlingId: Long,
         @RequestBody brevmottaker: BrevmottakerDto,
-    ): ResponseEntity<Ressurs<BehandlingResponsDto>> {
+    ): ResponseEntity<Ressurs<List<BrevmottakerDto>>> {
         tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(
             behandlingId = behandlingId,
             event = AuditLoggerEvent.UPDATE,
@@ -41,14 +40,16 @@ class BrevmottakerController(
         validerKanRedigereBehandling(behandlingId)
         brevmottakerService.opprettBrevmottaker(brevmottaker.tilDomene(behandlingId))
 
-        return ResponseEntity.ok(Ressurs.success(behandlingService.lagBehandlingRespons(behandlingId = behandlingId)))
+        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId).map { BrevmottakerDto.fra(it) }
+
+        return ResponseEntity.ok(Ressurs.success(brevmottakere))
     }
 
     @DeleteMapping(path = ["{behandlingId}/{mottakerId}"])
     fun slettBrevmottaker(
         @PathVariable behandlingId: Long,
         @PathVariable mottakerId: Long,
-    ): ResponseEntity<Ressurs<BehandlingResponsDto>> {
+    ): ResponseEntity<Ressurs<List<BrevmottakerDto>>> {
         tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(
             behandlingId = behandlingId,
             event = AuditLoggerEvent.DELETE,
@@ -58,7 +59,9 @@ class BrevmottakerController(
         validerKanRedigereBehandling(behandlingId)
         brevmottakerService.slettBrevmottaker(id = mottakerId, behandlingId = behandlingId)
 
-        return ResponseEntity.ok(Ressurs.success(behandlingService.lagBehandlingRespons(behandlingId = behandlingId)))
+        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId).map { BrevmottakerDto.fra(it) }
+
+        return ResponseEntity.ok(Ressurs.success(brevmottakere))
     }
 
     @GetMapping(path = ["{behandlingId}"], produces = [APPLICATION_JSON_VALUE])
