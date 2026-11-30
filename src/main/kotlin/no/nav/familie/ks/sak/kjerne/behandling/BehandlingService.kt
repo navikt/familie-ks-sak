@@ -5,7 +5,6 @@ import no.nav.familie.ks.sak.api.dto.BrevmottakerDto
 import no.nav.familie.ks.sak.api.dto.EndreBehandlendeEnhetDto
 import no.nav.familie.ks.sak.api.dto.MinimalBehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.tilManglendeSvalbardmerkingDto
-import no.nav.familie.ks.sak.api.dto.tilTotrinnskontrollDto
 import no.nav.familie.ks.sak.api.dto.tilUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.api.dto.tilUtvidetVedtaksperiodeMedBegrunnelserDto
 import no.nav.familie.ks.sak.api.dto.tilVedtakDto
@@ -48,7 +47,6 @@ import no.nav.familie.ks.sak.kjerne.logg.LoggService
 import no.nav.familie.ks.sak.kjerne.overgangsordning.OvergangsordningAndelService
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.PersonopplysningGrunnlagService
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.StatsborgerskapService
-import no.nav.familie.ks.sak.kjerne.totrinnskontroll.TotrinnskontrollRepository
 import no.nav.familie.ks.sak.sikkerhet.SikkerhetContext
 import no.nav.familie.ks.sak.statistikk.saksstatistikk.SakStatistikkService
 import org.slf4j.Logger
@@ -73,7 +71,6 @@ class BehandlingService(
     private val andelerTilkjentYtelseOgEndreteUtbetalingerService: AndelerTilkjentYtelseOgEndreteUtbetalingerService,
     private val vedtakRepository: VedtakRepository,
     private val vedtaksperiodeService: VedtaksperiodeService,
-    private val totrinnskontrollRepository: TotrinnskontrollRepository,
     private val sanityService: SanityService,
     private val kompetanseRepository: KompetanseRepository,
     private val utenlandskPeriodebeløpRepository: UtenlandskPeriodebeløpRepository,
@@ -171,9 +168,6 @@ class BehandlingService(
 
         val overgangsordningAndeler = overgangsordningAndelService.hentOvergangsordningAndeler(behandlingId).map { it.tilOvergangsordningAndelDto() }
 
-        val totrinnskontroll =
-            totrinnskontrollRepository.findByBehandlingAndAktiv(behandlingId = behandling.id)?.tilTotrinnskontrollDto()
-
         val endringstidspunkt = endringstidspunktService.finnEndringstidspunktForBehandling(behandling)
 
         val sisteVedtaksperiodeVisningDato =
@@ -197,7 +191,6 @@ class BehandlingService(
             personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
             utbetalingsperioder = utbetalingsperioder,
             vedtak = vedtak,
-            totrinnskontroll = totrinnskontroll,
             endretUtbetalingAndeler = endreteUtbetalingerMedAndeler,
             overgangsordningAndeler = overgangsordningAndeler,
             endringstidspunkt = endringstidspunkt,
