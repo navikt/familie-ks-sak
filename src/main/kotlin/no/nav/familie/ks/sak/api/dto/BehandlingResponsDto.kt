@@ -47,7 +47,6 @@ data class BehandlingResponsDto(
     val kompetanser: List<KompetanseDto>,
     val utenlandskePeriodebeløp: List<UtenlandskPeriodebeløpDto>,
     val valutakurser: List<ValutakursDto>,
-    val brevmottakere: List<BrevmottakerDto> = emptyList(),
     val søknadMottattDato: LocalDateTime?,
     val manglendeSvalbardmerking: List<ManglendeSvalbardmerkingDto>,
 )
