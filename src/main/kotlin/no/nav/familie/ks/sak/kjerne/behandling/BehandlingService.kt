@@ -7,7 +7,6 @@ import no.nav.familie.ks.sak.api.dto.tilManglendeSvalbardmerkingDto
 import no.nav.familie.ks.sak.api.dto.tilTotrinnskontrollDto
 import no.nav.familie.ks.sak.api.dto.tilUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.api.dto.tilUtvidetVedtaksperiodeMedBegrunnelserDto
-import no.nav.familie.ks.sak.api.dto.tilVedtakDto
 import no.nav.familie.ks.sak.api.mapper.BehandlingMapper
 import no.nav.familie.ks.sak.api.mapper.BehandlingMapper.lagPersonRespons
 import no.nav.familie.ks.sak.api.mapper.BehandlingMapper.lagPersonerMedAndelTilkjentYtelseRespons
@@ -158,9 +157,6 @@ class BehandlingService(
             personopplysningGrunnlag?.let { andelTilkjentYtelseMedEndreteUtbetalinger.tilUtbetalingsperiodeResponsDto(personopplysningGrunnlag = it, adopsjonerIBehandling = adopsjonerIBehandling) }
                 ?: emptyList()
 
-        val vedtak =
-            vedtakRepository.findByBehandlingAndAktivOptional(behandlingId)?.tilVedtakDto()
-
         val endreteUtbetalingerMedAndeler =
             andelerTilkjentYtelseOgEndreteUtbetalingerService
                 .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandlingId)
@@ -191,7 +187,6 @@ class BehandlingService(
             personResultater = personResultater,
             personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
             utbetalingsperioder = utbetalingsperioder,
-            vedtak = vedtak,
             totrinnskontroll = totrinnskontroll,
             endretUtbetalingAndeler = endreteUtbetalingerMedAndeler,
             overgangsordningAndeler = overgangsordningAndeler,

@@ -12,7 +12,6 @@ import no.nav.familie.ks.sak.api.dto.PersonerMedAndelerResponsDto
 import no.nav.familie.ks.sak.api.dto.SøknadDto
 import no.nav.familie.ks.sak.api.dto.TotrinnskontrollDto
 import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeResponsDto
-import no.nav.familie.ks.sak.api.dto.VedtakDto
 import no.nav.familie.ks.sak.api.dto.YtelsePerioderDto
 import no.nav.familie.ks.sak.api.dto.tilKompetanseDto
 import no.nav.familie.ks.sak.api.dto.tilUtenlandskPeriodebeløpDto
@@ -44,7 +43,6 @@ object BehandlingMapper {
         personResultater: Set<PersonResultat>?,
         personerMedAndelerTilkjentYtelse: List<PersonerMedAndelerResponsDto>,
         utbetalingsperioder: List<UtbetalingsperiodeResponsDto>,
-        vedtak: VedtakDto?,
         totrinnskontroll: TotrinnskontrollDto?,
         endretUtbetalingAndeler: List<EndretUtbetalingAndelResponsDto>,
         overgangsordningAndeler: List<OvergangsordningAndelDto>,
@@ -90,7 +88,6 @@ object BehandlingMapper {
                 ?.let { BehandlingPåVentDto(it.frist!!, it.årsak!!) },
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
         utbetalingsperioder = utbetalingsperioder,
-        vedtak = vedtak,
         totrinnskontroll = totrinnskontroll,
         endretUtbetalingAndeler = endretUtbetalingAndeler,
         overgangsordningAndeler = overgangsordningAndeler,
