@@ -4,7 +4,6 @@ import no.nav.familie.ks.sak.api.dto.ArbeidsfordelingResponsDto
 import no.nav.familie.ks.sak.api.dto.BehandlingPåVentDto
 import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.BehandlingStegTilstandResponsDto
-import no.nav.familie.ks.sak.api.dto.BrevmottakerDto
 import no.nav.familie.ks.sak.api.dto.EndretUtbetalingAndelResponsDto
 import no.nav.familie.ks.sak.api.dto.ManglendeSvalbardmerkingDto
 import no.nav.familie.ks.sak.api.dto.OvergangsordningAndelDto
@@ -52,7 +51,6 @@ object BehandlingMapper {
         kompetanser: List<Kompetanse>,
         utenlandskePeriodebeløp: List<UtenlandskPeriodebeløp>,
         valutakurser: List<Valutakurs>,
-        brevmottakere: List<BrevmottakerDto>,
         manglendeSvalbardmerking: List<ManglendeSvalbardmerkingDto>,
     ) = BehandlingResponsDto(
         fagsakId = behandling.fagsak.id,
@@ -98,7 +96,6 @@ object BehandlingMapper {
         kompetanser = kompetanser.map { it.tilKompetanseDto() },
         utenlandskePeriodebeløp = utenlandskePeriodebeløp.map { it.tilUtenlandskPeriodebeløpDto() },
         valutakurser = valutakurser.map { it.tilValutakursDto() },
-        brevmottakere = brevmottakere,
         manglendeSvalbardmerking = manglendeSvalbardmerking,
     )
 

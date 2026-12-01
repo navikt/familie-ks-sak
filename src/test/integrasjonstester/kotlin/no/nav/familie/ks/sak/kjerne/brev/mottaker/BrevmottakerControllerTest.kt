@@ -37,7 +37,6 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
         clearMocks(tilgangService, behandlingService)
         opprettSøkerFagsakOgBehandling()
         every { behandlingService.hentBehandling(behandling.id) } returns behandling
-        every { behandlingService.lagBehandlingRespons(behandling.id) } returns mockk()
         controller = BrevmottakerController(tilgangService, brevmottakerService, behandlingService)
     }
 
@@ -50,11 +49,12 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
 
             // Act
             controller.leggTilBrevmottaker(behandling.id, dto)
-            controller.leggTilBrevmottaker(behandling.id, dto.copy(type = MottakerType.VERGE))
+            val respons = controller.leggTilBrevmottaker(behandling.id, dto.copy(type = MottakerType.VERGE))
 
             // Assert
             assertThat(brevmottakerService.hentBrevmottakere(behandling.id).map { it.type })
                 .containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
+            assertThat(respons.body?.data?.map { it.type }).containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
         }
 
         @Test
@@ -116,10 +116,11 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
                 brevmottakerService.opprettBrevmottaker(lagBrevmottakerDb(behandlingId = behandling.id, type = MottakerType.VERGE))
 
             // Act
-            controller.slettBrevmottaker(behandlingId = behandling.id, mottakerId = brevmottaker.id)
+            val respons = controller.slettBrevmottaker(behandlingId = behandling.id, mottakerId = brevmottaker.id)
 
             // Assert
             assertThat(brevmottakerService.hentBrevmottakere(behandling.id).map { it.id }).containsExactly(gjenværendeBrevmottaker.id)
+            assertThat(respons.body?.data?.map { it.id }).containsExactly(gjenværendeBrevmottaker.id)
             verify(exactly = 1) {
                 tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(
                     behandlingId = behandling.id,

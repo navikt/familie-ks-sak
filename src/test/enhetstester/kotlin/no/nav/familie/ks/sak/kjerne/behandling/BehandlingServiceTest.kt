@@ -40,7 +40,6 @@ import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.Vedtak
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vilkårsvurdering.VilkårsvurderingService
 import no.nav.familie.ks.sak.kjerne.beregning.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ks.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
-import no.nav.familie.ks.sak.kjerne.brev.mottaker.BrevmottakerService
 import no.nav.familie.ks.sak.kjerne.eøs.kompetanse.domene.KompetanseRepository
 import no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpRepository
 import no.nav.familie.ks.sak.kjerne.eøs.valutakurs.ValutakursRepository
@@ -78,7 +77,6 @@ class BehandlingServiceTest {
     private val mockKompetanseRepository = mockk<KompetanseRepository>()
     private val mockUtenlandskPeriodebeløpRepository = mockk<UtenlandskPeriodebeløpRepository>()
     private val mockValutakursRepository = mockk<ValutakursRepository>()
-    private val mockBrevmottakerService = mockk<BrevmottakerService>()
     private val mockOvergangsordningAndelService = mockk<OvergangsordningAndelService>()
     private val mockOppgaveService = mockk<OppgaveService>()
     private val mockSakStatistikkService = mockk<SakStatistikkService>()
@@ -102,7 +100,6 @@ class BehandlingServiceTest {
             kompetanseRepository = mockKompetanseRepository,
             utenlandskPeriodebeløpRepository = mockUtenlandskPeriodebeløpRepository,
             valutakursRepository = mockValutakursRepository,
-            brevmottakerService = mockBrevmottakerService,
             overgangsordningAndelService = mockOvergangsordningAndelService,
             oppgaveService = mockOppgaveService,
             sakStatistikkService = mockSakStatistikkService,
@@ -171,7 +168,6 @@ class BehandlingServiceTest {
         every { mockKompetanseRepository.findByBehandlingId(any()) } returns emptyList()
         every { mockUtenlandskPeriodebeløpRepository.findByBehandlingId(behandling.id) } returns emptyList()
         every { mockValutakursRepository.findByBehandlingId(behandling.id) } returns emptyList()
-        every { mockBrevmottakerService.hentBrevmottakere(any()) } returns emptyList()
         every { mockOvergangsordningAndelService.hentOvergangsordningAndeler(any()) } returns emptyList()
         every { mockAdopsjonService.hentAlleAdopsjonerForBehandling(any()) } returns emptyList()
     }
@@ -195,7 +191,6 @@ class BehandlingServiceTest {
         verify(exactly = 1) { mockEndringstidspunktService.finnEndringstidspunktForBehandling(behandling) }
         verify(exactly = 1) { mockVedtaksperiodeService.finnSisteVedtaksperiodeVisningsdatoForBehandling(behandling.id) }
         verify(exactly = 1) { mockKompetanseRepository.findByBehandlingId(behandling.id) }
-        verify(exactly = 1) { mockBrevmottakerService.hentBrevmottakere(behandling.id) }
         verify(exactly = 1) { mockOvergangsordningAndelService.hentOvergangsordningAndeler(behandling.id) }
 
         assertTrue { behandlingResponsDto.personer.isNotEmpty() }
