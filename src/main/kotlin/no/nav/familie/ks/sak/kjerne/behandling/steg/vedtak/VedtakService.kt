@@ -24,6 +24,8 @@ class VedtakService(
         vedtakRepository.findByBehandlingAndAktivOptional(behandlingId)
             ?: throw Feil("Fant ikke aktiv vedtak for behandling $behandlingId")
 
+    fun finnAktivtVedtakForBehandling(behandlingId: Long): Vedtak? = vedtakRepository.findByBehandlingAndAktivOptional(behandlingId)
+
     fun oppdaterVedtak(vedtak: Vedtak) = vedtakRepository.saveAndFlush(vedtak)
 
     fun oppdaterVedtakMedDatoOgStønadsbrev(behandling: Behandling): Vedtak {
