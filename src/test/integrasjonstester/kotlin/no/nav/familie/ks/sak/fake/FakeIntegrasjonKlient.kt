@@ -42,11 +42,8 @@ import java.util.UUID
 
 class FakeIntegrasjonKlient :
     IntegrasjonKlient(
-        integrasjonFssUri = URI("integrasjoner-url"),
-        restClientFss = mockk(relaxed = true),
-        integrasjonGcpUri = URI("integrasjoner-gcp-url"),
-        restClientGcp = mockk(relaxed = true),
-        featureToggleService = mockk(relaxed = true),
+        integrasjonUri = URI("integrasjoner-url"),
+        restClient = mockk(relaxed = true),
     ) {
     private val egenansatt = mutableSetOf<String>()
     private val behandlendeEnhetForIdent = mutableMapOf<String, List<Arbeidsfordelingsenhet>>()
