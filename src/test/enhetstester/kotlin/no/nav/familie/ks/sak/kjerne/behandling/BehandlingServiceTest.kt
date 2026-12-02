@@ -47,7 +47,6 @@ import no.nav.familie.ks.sak.kjerne.logg.LoggService
 import no.nav.familie.ks.sak.kjerne.overgangsordning.OvergangsordningAndelService
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.PersonopplysningGrunnlagService
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.StatsborgerskapService
-import no.nav.familie.ks.sak.kjerne.totrinnskontroll.TotrinnskontrollRepository
 import no.nav.familie.ks.sak.statistikk.saksstatistikk.SakStatistikkService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
@@ -73,7 +72,6 @@ class BehandlingServiceTest {
     private val mockAndelerTilkjentYtelseOgEndreteUtbetalingerService = mockk<AndelerTilkjentYtelseOgEndreteUtbetalingerService>()
     private val mockVedtaksperiodeService = mockk<VedtaksperiodeService>()
     private val mockVedtakRepository = mockk<VedtakRepository>()
-    private val mockTotrinnskontrollRepository = mockk<TotrinnskontrollRepository>()
     private val mockSanityService = mockk<SanityService>()
     private val mockKompetanseRepository = mockk<KompetanseRepository>()
     private val mockUtenlandskPeriodebeløpRepository = mockk<UtenlandskPeriodebeløpRepository>()
@@ -97,7 +95,6 @@ class BehandlingServiceTest {
             andelerTilkjentYtelseOgEndreteUtbetalingerService = mockAndelerTilkjentYtelseOgEndreteUtbetalingerService,
             vedtaksperiodeService = mockVedtaksperiodeService,
             vedtakRepository = mockVedtakRepository,
-            totrinnskontrollRepository = mockTotrinnskontrollRepository,
             sanityService = mockSanityService,
             kompetanseRepository = mockKompetanseRepository,
             utenlandskPeriodebeløpRepository = mockUtenlandskPeriodebeløpRepository,
@@ -163,7 +160,6 @@ class BehandlingServiceTest {
             mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
                 .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandling.id)
         } returns emptyList()
-        every { mockTotrinnskontrollRepository.findByBehandlingAndAktiv(any()) } returns mockk(relaxed = true)
         every { mockVedtaksperiodeService.finnSisteVedtaksperiodeVisningsdatoForBehandling(any()) } returns null
         every { mockSanityService.hentSanityBegrunnelser() } returns emptyList()
         every { mockKompetanseRepository.findByBehandlingId(any()) } returns emptyList()

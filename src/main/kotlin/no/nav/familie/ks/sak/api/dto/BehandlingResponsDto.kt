@@ -40,7 +40,6 @@ data class BehandlingResponsDto(
     val personerMedAndelerTilkjentYtelse: List<PersonerMedAndelerResponsDto>,
     val endretUtbetalingAndeler: List<EndretUtbetalingAndelResponsDto>,
     val overgangsordningAndeler: List<OvergangsordningAndelDto>,
-    val totrinnskontroll: TotrinnskontrollDto?,
     val endringstidspunkt: LocalDate?,
     val sisteVedtaksperiodeVisningDato: LocalDate?,
     val kompetanser: List<KompetanseDto>,
