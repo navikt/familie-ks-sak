@@ -32,6 +32,8 @@ import no.nav.familie.ks.sak.kjerne.behandling.domene.BehandlingType
 import no.nav.familie.ks.sak.kjerne.behandling.domene.Behandlingsresultat
 import no.nav.familie.ks.sak.kjerne.behandling.domene.BehandlingÅrsak
 import no.nav.familie.ks.sak.kjerne.behandling.steg.BehandlingSteg
+import no.nav.familie.ks.sak.kjerne.behandling.steg.BehandlingStegStatus
+import no.nav.familie.ks.sak.kjerne.behandling.steg.VenteÅrsak
 import no.nav.familie.ks.sak.kjerne.behandling.steg.registrersøknad.SøknadGrunnlagService
 import no.nav.familie.ks.sak.kjerne.behandling.steg.registrersøknad.domene.SøknadGrunnlag
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.domene.VedtakRepository
@@ -58,6 +60,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class BehandlingServiceTest {
@@ -195,6 +198,42 @@ class BehandlingServiceTest {
         assertNotNull(behandlingResponsDto.søknadsgrunnlag)
         assertTrue { behandlingResponsDto.personerMedAndelerTilkjentYtelse.isNotEmpty() }
         assertNull(behandlingResponsDto.endringstidspunkt)
+    }
+
+    @Test
+    fun `lagBehandlingRespons - skal ta med frist og årsak i stegTilstand når behandlingen er satt på vent`() {
+        // Arrange
+        val frist = LocalDate.of(2027, 1, 15)
+        val behandlingPåVent =
+            lagBehandling(
+                fagsak = fagsak,
+                lagBehandlingStegTilstander = {
+                    setOf(
+                        lagBehandlingStegTilstand(
+                            behandling = it,
+                            behandlingSteg = BehandlingSteg.REGISTRERE_PERSONGRUNNLAG,
+                            behandlingStegStatus = BehandlingStegStatus.UTFØRT,
+                        ),
+                        lagBehandlingStegTilstand(
+                            behandling = it,
+                            behandlingSteg = BehandlingSteg.REGISTRERE_SØKNAD,
+                            behandlingStegStatus = BehandlingStegStatus.VENTER,
+                            frist = frist,
+                            årsak = VenteÅrsak.AVVENTER_DOKUMENTASJON,
+                        ),
+                    )
+                },
+            )
+        every { mockBehandlingRepository.hentBehandling(behandlingPåVent.id) } returns behandlingPåVent
+
+        // Act
+        val behandlingResponsDto = behandlingService.lagBehandlingRespons(behandlingPåVent.id)
+
+        // Assert
+        val stegTilstandPåVent = behandlingResponsDto.stegTilstand.single { it.behandlingStegStatus == BehandlingStegStatus.VENTER }
+        assertThat(stegTilstandPåVent.behandlingSteg).isEqualTo(BehandlingSteg.REGISTRERE_SØKNAD)
+        assertThat(stegTilstandPåVent.frist).isEqualTo(frist)
+        assertThat(stegTilstandPåVent.årsak).isEqualTo(VenteÅrsak.AVVENTER_DOKUMENTASJON)
     }
 
     @Test
