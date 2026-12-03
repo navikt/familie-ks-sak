@@ -7,7 +7,6 @@ metadata:
     team: teamfamilie
 spec:
   envFrom:
-    - secret: familie-ks-sak
     - secret: familie-ks-sak-unleash-api-token
   image: {{image}}
   port: 8083
