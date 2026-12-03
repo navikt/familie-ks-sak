@@ -1,7 +1,6 @@
 package no.nav.familie.ks.sak.api.mapper
 
 import no.nav.familie.ks.sak.api.dto.ArbeidsfordelingResponsDto
-import no.nav.familie.ks.sak.api.dto.BehandlingPåVentDto
 import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.BehandlingStegTilstandResponsDto
 import no.nav.familie.ks.sak.api.dto.EndretUtbetalingAndelResponsDto
@@ -22,7 +21,6 @@ import no.nav.familie.ks.sak.common.util.toYearMonth
 import no.nav.familie.ks.sak.kjerne.adopsjon.Adopsjon
 import no.nav.familie.ks.sak.kjerne.arbeidsfordeling.domene.ArbeidsfordelingPåBehandling
 import no.nav.familie.ks.sak.kjerne.behandling.domene.Behandling
-import no.nav.familie.ks.sak.kjerne.behandling.steg.BehandlingStegStatus
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vilkårsvurdering.domene.PersonResultat
 import no.nav.familie.ks.sak.kjerne.beregning.domene.AndelTilkjentYtelse
 import no.nav.familie.ks.sak.kjerne.beregning.domene.slåSammenBack2BackAndelsperioderMedSammeBeløp
@@ -80,10 +78,6 @@ object BehandlingMapper {
                 VilkårsvurderingMapper.lagPersonResultatRespons(personResultat)
             }
                 ?: emptyList(),
-        behandlingPåVent =
-            behandling.behandlingStegTilstand
-                .singleOrNull { it.behandlingStegStatus == BehandlingStegStatus.VENTER }
-                ?.let { BehandlingPåVentDto(it.frist!!, it.årsak!!) },
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
         utbetalingsperioder = utbetalingsperioder,
         endretUtbetalingAndeler = endretUtbetalingAndeler,
