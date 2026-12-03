@@ -7,7 +7,6 @@ metadata:
     team: teamfamilie
 spec:
   envFrom:
-    - secret: familie-ks-sak
     - secret: familie-ks-sak-unleash-api-token
   image: {{image}}
   port: 8083
@@ -83,8 +82,6 @@ spec:
         - application: familie-brev
           cluster: dev-gcp
         - application: familie-integrasjoner
-          cluster: dev-fss
-        - application: familie-integrasjoner
           cluster: dev-gcp
         - application: populasjonstilgangskontroll
           namespace: tilgangsmaskin
@@ -106,7 +103,6 @@ spec:
         - host: nav-dev-kafka-nav-dev.aivencloud.com
         - host: xsrv1mh6.api.sanity.io
         - host: pdl-api.dev-fss-pub.nais.io
-        - host: familie-integrasjoner.dev-fss-pub.nais.io
         - host: data-api.ecb.europa.eu
         - host: data-nbr.udir.no
         - host: teamfamilie-unleash-api.nav.cloud.nais.io
