@@ -1,7 +1,6 @@
 package no.nav.familie.ks.sak.kjerne.adopsjon
 
 import jakarta.transaction.Transactional
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.personident.Aktør
 import org.springframework.stereotype.Service
 import java.time.LocalDate
@@ -10,20 +9,20 @@ import java.time.LocalDate
 class AdopsjonService(
     private val adopsjonRepository: AdopsjonRepository,
 ) {
-    fun hentAlleAdopsjonerForBehandling(behandlingId: BehandlingId): List<Adopsjon> = adopsjonRepository.hentAlleAdopsjonerForBehandling(behandlingId.id)
+    fun hentAlleAdopsjonerForBehandling(behandlingId: Long): List<Adopsjon> = adopsjonRepository.hentAlleAdopsjonerForBehandling(behandlingId)
 
     fun finnAdopsjonForAktørIBehandling(
         aktør: Aktør,
-        behandlingId: BehandlingId,
-    ): Adopsjon? = adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, aktør)
+        behandlingId: Long,
+    ): Adopsjon? = adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, aktør)
 
     @Transactional
     fun oppdaterAdopsjonsdato(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         aktør: Aktør,
         nyAdopsjonsdato: LocalDate?,
     ) {
-        val nåværendeAdopsjon = adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId = behandlingId.id, aktør = aktør)
+        val nåværendeAdopsjon = adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId = behandlingId, aktør = aktør)
 
         if (nåværendeAdopsjon?.adopsjonsdato == nyAdopsjonsdato) {
             return
@@ -34,19 +33,19 @@ class AdopsjonService(
             adopsjonRepository.flush()
         }
         if (nyAdopsjonsdato != null) {
-            adopsjonRepository.saveAndFlush(Adopsjon(behandlingId = behandlingId.id, aktør = aktør, adopsjonsdato = nyAdopsjonsdato))
+            adopsjonRepository.saveAndFlush(Adopsjon(behandlingId = behandlingId, aktør = aktør, adopsjonsdato = nyAdopsjonsdato))
         }
     }
 
     @Transactional
     fun kopierAdopsjonerFraForrigeBehandling(
-        behandlingId: BehandlingId,
-        forrigeBehandlingId: BehandlingId,
+        behandlingId: Long,
+        forrigeBehandlingId: Long,
     ) {
         val adopsjonerForrigeBehandling = hentAlleAdopsjonerForBehandling(forrigeBehandlingId)
 
         adopsjonerForrigeBehandling.forEach { adopsjon ->
-            val nyAdopsjon = Adopsjon(behandlingId = behandlingId.id, aktør = adopsjon.aktør, adopsjonsdato = adopsjon.adopsjonsdato)
+            val nyAdopsjon = Adopsjon(behandlingId = behandlingId, aktør = adopsjon.aktør, adopsjonsdato = adopsjon.adopsjonsdato)
             adopsjonRepository.save(nyAdopsjon)
         }
     }

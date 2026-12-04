@@ -4,7 +4,6 @@ import no.nav.familie.ks.sak.api.dto.EndreVilkårResultatDto
 import no.nav.familie.ks.sak.api.dto.NyttVilkårDto
 import no.nav.familie.ks.sak.api.dto.VedtakBegrunnelseTilknyttetVilkårResponseDto
 import no.nav.familie.ks.sak.api.dto.VilkårResultatDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.util.toYearMonth
 import no.nav.familie.ks.sak.integrasjon.sanity.SanityService
@@ -67,7 +66,7 @@ class VilkårsvurderingService(
 
         val personopplysningGrunnlag = personopplysningGrunnlagService.hentAktivPersonopplysningGrunnlagThrows(behandling.id)
 
-        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(behandling.id))
+        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandling.id)
 
         val initiellVilkårsvurdering =
             genererInitiellVilkårsvurdering(
@@ -138,7 +137,7 @@ class VilkårsvurderingService(
         val erEndringIAdopsjonsdato =
             endreVilkårResultatDto.endretVilkårResultat.vilkårType == Vilkår.BARNETS_ALDER &&
                 adopsjonService
-                    .finnAdopsjonForAktørIBehandling(personResultat.aktør, BehandlingId(behandlingId))
+                    .finnAdopsjonForAktørIBehandling(personResultat.aktør, behandlingId)
                     ?.adopsjonsdato != endreVilkårResultatDto.adopsjonsdato
 
         if (endreVilkårResultatDto.endretVilkårResultat.vilkårType == Vilkår.BARNETS_ALDER) {
@@ -153,15 +152,15 @@ class VilkårsvurderingService(
                         .firstOrNull { it.aktør == personResultat.aktør }
                         ?.fødselsdato ?: throw Feil("Finner ikke barn for personResultat ${personResultat.id} i personopplysningsgrunnlaget på behandling $behandlingId"),
             )
-            adopsjonService.oppdaterAdopsjonsdato(behandlingId = BehandlingId(behandlingId), aktør = personResultat.aktør, nyAdopsjonsdato = endreVilkårResultatDto.adopsjonsdato)
+            adopsjonService.oppdaterAdopsjonsdato(behandlingId = behandlingId, aktør = personResultat.aktør, nyAdopsjonsdato = endreVilkårResultatDto.adopsjonsdato)
         }
 
         val skalVurdereNullstillingAvKompetanse =
             endreVilkårResultatDto.endretVilkårResultat.vilkårType == Vilkår.BOSATT_I_RIKET &&
-                kompetanseService.hentKompetanser(BehandlingId(behandlingId)).isNotEmpty()
+                kompetanseService.hentKompetanser(behandlingId).isNotEmpty()
         val utdypendeVilkårsvurderingerFørEndringTidslinjePerBarn =
             if (skalVurdereNullstillingAvKompetanse) {
-                hentUtdypendeVilkårsvurderingerForBosattIRiketTidslinjePerBarn(BehandlingId(behandlingId), personResultat)
+                hentUtdypendeVilkårsvurderingerForBosattIRiketTidslinjePerBarn(behandlingId, personResultat)
             } else {
                 null
             }
@@ -186,14 +185,14 @@ class VilkårsvurderingService(
         if (erEndringSomPåvirkerResultat || erEndringIAdopsjonsdato) {
             // Kompetanseendring tilbakestiller steget til behandlingsresultat, så nullstilling må skje før tilbakestilling til vilkårsvurdering
             if (utdypendeVilkårsvurderingerFørEndringTidslinjePerBarn != null) {
-                nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(BehandlingId(behandlingId), personResultat, utdypendeVilkårsvurderingerFørEndringTidslinjePerBarn)
+                nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(behandlingId, personResultat, utdypendeVilkårsvurderingerFørEndringTidslinjePerBarn)
             }
             tilbakestillBehandlingService.tilbakestillBehandlingTilVilkårsvurdering(behandlingId)
         }
     }
 
     private fun nullstillKompetanseVedEndringIUtdypendeVilkårsvurdering(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         personResultat: PersonResultat,
         utdypendeVilkårsvurderingerFørEndringTidslinjePerBarn: Map<Aktør, Tidslinje<Set<UtdypendeVilkårsvurdering>>>,
     ) {
@@ -218,7 +217,7 @@ class VilkårsvurderingService(
     }
 
     private fun hentUtdypendeVilkårsvurderingerForBosattIRiketTidslinjePerBarn(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         personResultat: PersonResultat,
     ): Map<Aktør, Tidslinje<Set<UtdypendeVilkårsvurdering>>> {
         val barnAktører =
@@ -227,7 +226,7 @@ class VilkårsvurderingService(
             } else {
                 setOf(personResultat.aktør)
             }
-        val barnIPersongrunnlaget = personopplysningGrunnlagService.hentAktivPersonopplysningGrunnlagThrows(behandlingId.id).barna
+        val barnIPersongrunnlaget = personopplysningGrunnlagService.hentAktivPersonopplysningGrunnlagThrows(behandlingId).barna
         val adopsjoner = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId)
 
         return barnIPersongrunnlaget

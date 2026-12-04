@@ -4,7 +4,6 @@ import no.nav.familie.kontrakter.felles.Ressurs
 import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.ValutakursDto
 import no.nav.familie.ks.sak.api.dto.tilValutakurs
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.config.BehandlerRolle
 import no.nav.familie.ks.sak.integrasjon.ecb.ECBService
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
@@ -53,7 +52,7 @@ class ValutakursController(
                 oppdaterValutakursMedKursFraECB(valutakursDto, valutakursDto.tilValutakurs(barnAktører = barnAktører))
             }
 
-        valutakursService.oppdaterValutakurs(BehandlingId(behandlingId), valutaKurs)
+        valutakursService.oppdaterValutakurs(behandlingId, valutaKurs)
 
         return ResponseEntity.ok(Ressurs.success(behandlingService.lagBehandlingRespons(behandlingId = behandlingId)))
     }
@@ -69,7 +68,7 @@ class ValutakursController(
             event = AuditLoggerEvent.DELETE,
             handling = "Sletter valutakurs",
         )
-        valutakursService.slettValutakurs(BehandlingId(behandlingId), valutakursId)
+        valutakursService.slettValutakurs(behandlingId, valutakursId)
 
         return ResponseEntity.ok(Ressurs.success(behandlingService.lagBehandlingRespons(behandlingId = behandlingId)))
     }

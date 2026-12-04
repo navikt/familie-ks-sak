@@ -1,13 +1,12 @@
 package no.nav.familie.ks.sak.kjerne.eøs.util
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.eøs.valutakurs.domene.Valutakurs
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.Person
 import java.time.YearMonth
 
 class ValutakursBuilder(
     startMåned: YearMonth,
-    behandlingId: BehandlingId = BehandlingId(1L),
+    behandlingId: Long = 1L,
 ) : SkjemaBuilder<Valutakurs, ValutakursBuilder>(startMåned, behandlingId) {
     fun medKurs(
         k: String,

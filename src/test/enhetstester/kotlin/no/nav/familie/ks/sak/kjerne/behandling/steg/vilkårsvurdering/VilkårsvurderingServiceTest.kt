@@ -11,7 +11,6 @@ import io.mockk.verifyOrder
 import no.nav.familie.ks.sak.api.dto.EndreVilkårResultatDto
 import no.nav.familie.ks.sak.api.dto.VilkårResultatDto
 import no.nav.familie.ks.sak.api.mapper.VilkårsvurderingMapper
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.data.fnrTilFødselsdato
 import no.nav.familie.ks.sak.data.lagBehandling
@@ -397,7 +396,7 @@ class VilkårsvurderingServiceTest {
         val eksisterendeAdopsjonsdato = LocalDate.of(2023, 6, 1)
         val nyAdopsjonsdato = if (endreAdopsjonsdato) eksisterendeAdopsjonsdato.plusMonths(1) else eksisterendeAdopsjonsdato
 
-        every { adopsjonService.finnAdopsjonForAktørIBehandling(personResultat.aktør, BehandlingId(behandling.id)) } returns
+        every { adopsjonService.finnAdopsjonForAktørIBehandling(personResultat.aktør, behandling.id) } returns
             mockk {
                 every { adopsjonsdato } returns eksisterendeAdopsjonsdato
             }
@@ -408,7 +407,7 @@ class VilkårsvurderingServiceTest {
                 barnAktør = listOf(personResultat.aktør),
             )
         justRun { adopsjonValidator.validerGyldigAdopsjonstilstandForBarnetsAlderVilkår(any(), any(), any(), any()) }
-        justRun { adopsjonService.oppdaterAdopsjonsdato(BehandlingId(behandling.id), personResultat.aktør, nyAdopsjonsdato) }
+        justRun { adopsjonService.oppdaterAdopsjonsdato(behandling.id, personResultat.aktør, nyAdopsjonsdato) }
 
         // Act
         vilkårsvurderingService.endreVilkårPåBehandling(
@@ -425,7 +424,7 @@ class VilkårsvurderingServiceTest {
             tilbakestillBehandlingService.tilbakestillBehandlingTilVilkårsvurdering(behandling.id)
         }
         verify(exactly = 1) {
-            adopsjonService.oppdaterAdopsjonsdato(BehandlingId(behandling.id), personResultat.aktør, nyAdopsjonsdato)
+            adopsjonService.oppdaterAdopsjonsdato(behandling.id, personResultat.aktør, nyAdopsjonsdato)
         }
     }
 
@@ -533,7 +532,7 @@ class VilkårsvurderingServiceTest {
                             oppfyltBosattIRiket(id = 1, fom = LocalDate.of(2025, 1, 1), tom = LocalDate.of(2025, 12, 31), utdypendeVilkårsvurdering = UtdypendeVilkårsvurdering.OMFATTET_AV_NORSK_LOVGIVNING),
                         ),
                 )
-            every { kompetanseService.hentKompetanser(BehandlingId(behandling.id)) } returns
+            every { kompetanseService.hentKompetanser(behandling.id) } returns
                 listOf(lagKompetanse(behandlingId = behandling.id, barnAktører = setOf(barnMedLovendringFebruar2025, barnFjernetFraPersongrunnlaget)))
 
             // Act
@@ -727,9 +726,9 @@ class VilkårsvurderingServiceTest {
                     barnasFødselsdatoer = listOf(fødselsdatoMedLovendringFebruar2025, fødselsdatoFørLovendring2025),
                     barnAktør = listOf(barnMedLovendringFebruar2025, barnFørLovendring2025UtenVilkårsvurdering),
                 )
-            every { kompetanseService.hentKompetanser(BehandlingId(behandling.id)) } returns
+            every { kompetanseService.hentKompetanser(behandling.id) } returns
                 listOf(lagKompetanse(behandlingId = behandling.id, barnAktører = setOf(barnMedLovendringFebruar2025, barnFørLovendring2025UtenVilkårsvurdering)))
-            every { kompetanseService.oppdaterKompetanse(BehandlingId(behandling.id), capture(nullstilteKompetanser)) } just Runs
+            every { kompetanseService.oppdaterKompetanse(behandling.id, capture(nullstilteKompetanser)) } just Runs
 
             return vilkårsvurdering
         }

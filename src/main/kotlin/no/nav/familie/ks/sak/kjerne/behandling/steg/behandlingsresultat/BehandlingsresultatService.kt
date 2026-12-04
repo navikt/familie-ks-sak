@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.behandling.steg.behandlingsresultat
 
 import no.nav.familie.ks.sak.api.dto.SøknadDto
 import no.nav.familie.ks.sak.api.mapper.SøknadGrunnlagMapper.tilSøknadDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.ClockProvider
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.kjerne.behandling.domene.Behandling
@@ -88,8 +87,8 @@ class BehandlingsresultatService(
         // 2 ENDRINGER
         val endringsresultat =
             if (forrigeBehandling != null && !harTidligereBareBehandlingerSomErAvslått) {
-                val kompetanser = kompetanseService.hentKompetanser(behandlingId = BehandlingId(behandlingId))
-                val forrigeKompetanser = kompetanseService.hentKompetanser(behandlingId = BehandlingId(forrigeBehandling.id))
+                val kompetanser = kompetanseService.hentKompetanser(behandlingId = behandlingId)
+                val forrigeKompetanser = kompetanseService.hentKompetanser(behandlingId = forrigeBehandling.id)
 
                 BehandlingsresultatEndringUtils.utledEndringsresultat(
                     behandlingId = behandlingId,

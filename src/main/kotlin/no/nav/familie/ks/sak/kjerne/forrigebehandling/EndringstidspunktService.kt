@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.forrigebehandling
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.util.TIDENES_ENDE
 import no.nav.familie.ks.sak.common.util.TIDENES_MORGEN
 import no.nav.familie.ks.sak.common.util.førsteDagIInneværendeMåned
@@ -65,8 +64,8 @@ class EndringstidspunktService(
         inneværendeBehandlingId: Long,
         forrigeBehandlingId: Long,
     ): YearMonth? {
-        val nåværendeKompetanser = kompetanseService.hentKompetanser(behandlingId = BehandlingId(inneværendeBehandlingId)).toList()
-        val forrigeKompetanser = kompetanseService.hentKompetanser(behandlingId = BehandlingId(forrigeBehandlingId)).toList()
+        val nåværendeKompetanser = kompetanseService.hentKompetanser(behandlingId = inneværendeBehandlingId).toList()
+        val forrigeKompetanser = kompetanseService.hentKompetanser(behandlingId = forrigeBehandlingId).toList()
 
         return EndringIKompetanseUtil.utledEndringstidspunktForKompetanse(
             nåværendeKompetanser = nåværendeKompetanser,

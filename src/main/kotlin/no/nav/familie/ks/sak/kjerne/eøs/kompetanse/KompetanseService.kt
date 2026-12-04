@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.eøs.kompetanse
 
 import no.nav.familie.ks.sak.api.dto.KompetanseDto
 import no.nav.familie.ks.sak.api.dto.tilKompetanse
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.eøs.felles.EøsSkjemaService
 import no.nav.familie.ks.sak.kjerne.eøs.felles.domene.EøsSkjemaRepository
 import no.nav.familie.ks.sak.kjerne.eøs.felles.endringsabonnent.EøsSkjemaEndringAbonnent
@@ -22,13 +21,13 @@ class KompetanseService(
 ) {
     private val kompetanseSkjemaService = EøsSkjemaService(kompetanseRepository, kompetanseEndringsAbonnenter)
 
-    fun hentKompetanser(behandlingId: BehandlingId) = kompetanseSkjemaService.hentMedBehandlingId(behandlingId)
+    fun hentKompetanser(behandlingId: Long) = kompetanseSkjemaService.hentMedBehandlingId(behandlingId)
 
-    fun hentUtfylteKompetanser(behandlingId: BehandlingId) = hentKompetanser(behandlingId).map { it.tilIKompetanse() }.filterIsInstance<UtfyltKompetanse>()
+    fun hentUtfylteKompetanser(behandlingId: Long) = hentKompetanser(behandlingId).map { it.tilIKompetanse() }.filterIsInstance<UtfyltKompetanse>()
 
     @Transactional
     fun oppdaterKompetanse(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         oppdateresKompetanseDto: KompetanseDto,
     ) {
         val barnAktører = oppdateresKompetanseDto.barnIdenter.map { personidentService.hentAktør(it) }
@@ -39,7 +38,7 @@ class KompetanseService(
 
     @Transactional
     fun oppdaterKompetanse(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         oppdatertKompetanse: Kompetanse,
     ) = kompetanseSkjemaService.endreSkjemaer(behandlingId, oppdatertKompetanse)
 
@@ -47,17 +46,17 @@ class KompetanseService(
     // når vilkårer er vurdert etter EØS forordningen i vilkårsvurdering for det første gang
     // Tilpasser kompetanse skjema basert på endringer i vilkårsvurdering deretter
     @Transactional
-    fun tilpassKompetanse(behandlingId: BehandlingId) = tilpassKompetanserService.tilpassKompetanser(behandlingId)
+    fun tilpassKompetanse(behandlingId: Long) = tilpassKompetanserService.tilpassKompetanser(behandlingId)
 
     @Transactional
     fun slettKompetanse(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         kompetanseId: Long,
     ) = kompetanseSkjemaService.slettSkjema(behandlingId, kompetanseId)
 
     @Transactional
     fun kopierOgErstattKompetanser(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) = kompetanseSkjemaService.kopierOgErstattSkjemaer(fraBehandlingId, tilBehandlingId)
 }

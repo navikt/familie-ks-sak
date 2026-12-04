@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.common.util.TIDENES_ENDE
 import no.nav.familie.ks.sak.common.util.isSameOrAfter
@@ -24,10 +23,10 @@ class UtenlandskPeriodebeløpService(
             endringsabonnenter,
         )
 
-    fun hentUtenlandskePeriodebeløp(behandlingId: BehandlingId) = skjemaService.hentMedBehandlingId(behandlingId)
+    fun hentUtenlandskePeriodebeløp(behandlingId: Long) = skjemaService.hentMedBehandlingId(behandlingId)
 
     fun oppdaterUtenlandskPeriodebeløp(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         utenlandskPeriodebeløp: UtenlandskPeriodebeløp,
     ) {
         validerUtenlandskPeriodeBeløp(utenlandskPeriodebeløp)
@@ -36,14 +35,14 @@ class UtenlandskPeriodebeløpService(
     }
 
     fun slettUtenlandskPeriodebeløp(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         utenlandskPeriodebeløpId: Long,
     ) = skjemaService.slettSkjema(behandlingId, utenlandskPeriodebeløpId)
 
     @Transactional
     fun kopierOgErstattUtenlandskPeriodebeløp(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) = skjemaService.kopierOgErstattSkjemaer(fraBehandlingId, tilBehandlingId)
 
     private fun validerUtenlandskPeriodeBeløp(utenlandskPeriodebeløp: UtenlandskPeriodebeløp) {

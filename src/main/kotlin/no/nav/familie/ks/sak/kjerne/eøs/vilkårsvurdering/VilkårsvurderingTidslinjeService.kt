@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.vilkårsvurdering
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.util.førsteDagIInneværendeMåned
 import no.nav.familie.ks.sak.common.util.sisteDagIMåned
@@ -27,7 +26,7 @@ class VilkårsvurderingTidslinjeService(
             vilkårsvurderingRepository.finnAktivForBehandling(behandlingId)
                 ?: throw Feil("Fant ikke vilkårsvurdering knyttet til behandling=$behandlingId")
         val personopplysningGrunnlag = personopplysningGrunnlagRepository.hentByBehandling(behandlingId)
-        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(behandlingId))
+        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId)
 
         return VilkårsvurderingTidslinjer(vilkårsvurdering, personopplysningGrunnlag, adopsjonerIBehandling)
     }
@@ -55,8 +54,8 @@ class VilkårsvurderingTidslinjeService(
         return erAnnenForelderOmfattetAvNorskLovgivingTidslinjeMedKunPerioderSomStrekkerSegOver1MånedForskyvetTidslinje
     }
 
-    fun hentBarnasRegelverkResultatTidslinjer(behandlingId: BehandlingId): Map<Aktør, Tidslinje<RegelverkResultat>> =
-        lagVilkårsvurderingTidslinjer(behandlingId.id)
+    fun hentBarnasRegelverkResultatTidslinjer(behandlingId: Long): Map<Aktør, Tidslinje<RegelverkResultat>> =
+        lagVilkårsvurderingTidslinjer(behandlingId)
             .barnasTidslinjer()
             .mapValues { (_, tidslinjer) ->
                 tidslinjer.kombinertRegelverkResultatTidslinje

@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.valutakurs
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.tilSeparateTidslinjerForBarna
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.tilSkjemaer
 import no.nav.familie.ks.sak.kjerne.eøs.felles.EøsSkjemaService
@@ -26,22 +25,22 @@ class TilpassValutakurserTilUtenlandskePeriodebeløpService(
         )
 
     @Transactional
-    fun tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId: BehandlingId) {
-        val gjeldendeUtenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.findByBehandlingId(behandlingId.id)
+    fun tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId: Long) {
+        val gjeldendeUtenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.findByBehandlingId(behandlingId)
 
         tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId, gjeldendeUtenlandskePeriodebeløp)
     }
 
     @Transactional
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: List<UtenlandskPeriodebeløp>,
     ) {
         tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId, endretTil)
     }
 
     private fun tilpassValutakursTilUtenlandskPeriodebeløp(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         gjeldendeUtenlandskePeriodebeløp: List<UtenlandskPeriodebeløp>,
     ) {
         val forrigeValutakurser = skjemaService.hentMedBehandlingId(behandlingId)

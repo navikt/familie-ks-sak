@@ -1,7 +1,6 @@
 package no.nav.familie.ks.sak.kjerne.overgangsordning
 
 import no.nav.familie.ks.sak.api.dto.OvergangsordningAndelDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.common.util.toYearMonth
@@ -112,7 +111,7 @@ class OvergangsordningAndelService(
 
         overgangsordningAndelOppdatertAbonnementer.forEach { abonnent ->
             abonnent.tilpassKompetanserTilOvergangsordningAndeler(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
         }
     }
@@ -139,7 +138,7 @@ class OvergangsordningAndelService(
 
         overgangsordningAndelOppdatertAbonnementer.forEach { abonnent ->
             abonnent.tilpassKompetanserTilOvergangsordningAndeler(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
         }
     }
@@ -213,6 +212,6 @@ class OvergangsordningAndelService(
 
 interface OvergangsordningAndelerOppdatertAbonnent {
     fun tilpassKompetanserTilOvergangsordningAndeler(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     )
 }

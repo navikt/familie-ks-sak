@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.endretutbetaling
 
 import no.nav.familie.ks.sak.api.dto.EndretUtbetalingAndelRequestDto
 import no.nav.familie.ks.sak.api.dto.SanityBegrunnelseMedEndringsårsakResponseDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.integrasjon.sanity.SanityService
@@ -105,7 +104,7 @@ class EndretUtbetalingAndelService(
 
         endretUtbetalingAndelOppdatertAbonnementer.forEach { abonnent ->
             abonnent.tilpassKompetanserTilEndretUtbetalingAndeler(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
         }
 
@@ -138,7 +137,7 @@ class EndretUtbetalingAndelService(
 
         endretUtbetalingAndelOppdatertAbonnementer.forEach { abonnent ->
             abonnent.tilpassKompetanserTilEndretUtbetalingAndeler(
-                behandlingId = BehandlingId(behandling.id),
+                behandlingId = behandling.id,
             )
         }
 
@@ -250,6 +249,6 @@ class EndretUtbetalingAndelService(
 
 interface EndretUtbetalingAndelerOppdatertAbonnent {
     fun tilpassKompetanserTilEndretUtbetalingAndeler(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     )
 }

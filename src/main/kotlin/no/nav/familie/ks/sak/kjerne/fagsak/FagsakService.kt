@@ -7,7 +7,6 @@ import no.nav.familie.ks.sak.api.dto.MinimalFagsakResponsDto
 import no.nav.familie.ks.sak.api.dto.tilUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.api.mapper.FagsakMapper.lagBehandlingResponsDto
 import no.nav.familie.ks.sak.api.mapper.FagsakMapper.lagMinimalFagsakResponsDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.ClockProvider
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
@@ -95,7 +94,7 @@ class FagsakService(
                 val andeler =
                     andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(it.id)
 
-                andeler.tilUtbetalingsperiodeResponsDto(personopplysningGrunnlag = personopplysningGrunnlag, adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = BehandlingId(it.id)))
+                andeler.tilUtbetalingsperiodeResponsDto(personopplysningGrunnlag = personopplysningGrunnlag, adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = it.id))
             }
 
         return lagMinimalFagsakResponsDto(

@@ -18,7 +18,7 @@ class AdopsjonValidator(
         vilkårsvurdering: Vilkårsvurdering,
         barna: List<Person>,
     ) {
-        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = vilkårsvurdering.behandling.behandlingId)
+        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = vilkårsvurdering.behandling.id)
 
         vilkårsvurdering.personResultater.forEach { personResultat ->
             val adopsjonForPerson = adopsjonerIBehandling.firstOrNull { it.aktør == personResultat.aktør }

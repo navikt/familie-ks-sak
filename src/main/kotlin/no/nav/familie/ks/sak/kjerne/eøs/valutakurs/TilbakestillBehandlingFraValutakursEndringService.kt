@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.valutakurs
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.behandling.TilbakestillBehandlingService
 import no.nav.familie.ks.sak.kjerne.eøs.felles.endringsabonnent.EøsSkjemaEndringAbonnent
 import no.nav.familie.ks.sak.kjerne.eøs.valutakurs.domene.Valutakurs
@@ -12,10 +11,10 @@ class TilbakestillBehandlingFraValutakursEndringService(
     @Lazy private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingService,
 ) : EøsSkjemaEndringAbonnent<Valutakurs> {
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: List<Valutakurs>,
     ) {
         tilbakestillBehandlingTilBehandlingsresultatService
-            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId.id)
+            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId)
     }
 }
