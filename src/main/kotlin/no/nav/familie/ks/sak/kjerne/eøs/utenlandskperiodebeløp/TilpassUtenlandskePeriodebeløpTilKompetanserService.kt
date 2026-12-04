@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.tilSeparateTidslinjerForBarna
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.tilSkjemaer
 import no.nav.familie.ks.sak.kjerne.eøs.felles.EøsSkjemaService
@@ -29,22 +28,22 @@ class TilpassUtenlandskePeriodebeløpTilKompetanserService(
         )
 
     @Transactional
-    fun tilpassUtenlandskPeriodebeløpTilKompetanser(behandlingId: BehandlingId) {
-        val gjeldendeKompetanser = kompetanseRepository.findByBehandlingId(behandlingId.id)
+    fun tilpassUtenlandskPeriodebeløpTilKompetanser(behandlingId: Long) {
+        val gjeldendeKompetanser = kompetanseRepository.findByBehandlingId(behandlingId)
 
         tilpassUtenlandskPeriodebeløpTilKompetanser(behandlingId, gjeldendeKompetanser)
     }
 
     @Transactional
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: List<Kompetanse>,
     ) {
         tilpassUtenlandskPeriodebeløpTilKompetanser(behandlingId, endretTil)
     }
 
     private fun tilpassUtenlandskPeriodebeløpTilKompetanser(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         gjeldendeKompetanser: List<Kompetanse>,
     ) {
         val forrigeUtenlandskePeriodebeløp = skjemaService.hentMedBehandlingId(behandlingId)

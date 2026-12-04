@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.felles
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.slåSammen
 import no.nav.familie.ks.sak.kjerne.eøs.felles.domene.EøsSkjemaEntitet
@@ -17,10 +16,10 @@ class EøsSkjemaService<T : EøsSkjemaEntitet<T>>(
 ) {
     fun hentMedId(id: Long): T = skjemaRepository.getReferenceById(id)
 
-    fun hentMedBehandlingId(behandlingId: BehandlingId) = skjemaRepository.findByBehandlingId(behandlingId.id)
+    fun hentMedBehandlingId(behandlingId: Long) = skjemaRepository.findByBehandlingId(behandlingId)
 
     fun endreSkjemaer(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         oppdatering: T,
     ) {
         val skjemaer = hentMedBehandlingId(behandlingId)
@@ -33,13 +32,13 @@ class EøsSkjemaService<T : EøsSkjemaEntitet<T>>(
     }
 
     fun slettSkjema(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         skjemaId: Long,
     ) {
         val skjemaTilSletting = hentMedId(skjemaId)
-        if (skjemaTilSletting.behandlingId != behandlingId.id) {
+        if (skjemaTilSletting.behandlingId != behandlingId) {
             throw Feil(
-                message = "Skjema $skjemaId er ikke koblet til behandling ${behandlingId.id}",
+                message = "Skjema $skjemaId er ikke koblet til behandling $behandlingId",
                 frontendFeilmelding = "Prøver å slette et skjema som ikke er koblet til behandlingen man sender inn",
             )
         }
@@ -57,8 +56,8 @@ class EøsSkjemaService<T : EøsSkjemaEntitet<T>>(
     }
 
     fun kopierOgErstattSkjemaer(
-        fraBehandlingId: BehandlingId,
-        tilBehandlingId: BehandlingId,
+        fraBehandlingId: Long,
+        tilBehandlingId: Long,
     ) {
         val gjeldendeTilSkjemaer = hentMedBehandlingId(tilBehandlingId)
         val kopiAvFraSkjemaer =
@@ -71,7 +70,7 @@ class EøsSkjemaService<T : EøsSkjemaEntitet<T>>(
     }
 
     fun lagreDifferanseOgVarsleAbonnenter(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         eksisterende: List<T>,
         oppdaterte: List<T>,
     ) {

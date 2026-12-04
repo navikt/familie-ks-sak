@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.internal
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.domene.VedtakRepository
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.VedtaksperiodeService
@@ -69,10 +68,10 @@ class TestVerktøyService(
             endredeUtbetalingerForrigeBehandling = endredeUtbetalingerForrigeBehandling,
             kompetanse = kompetanse,
             kompetanseForrigeBehandling = kompetanseForrigeBehandling,
-            utenlandskePeriodebeløp = utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(behandlingId)),
-            utenlandskePeriodebeløpForrigeBehandling = forrigeBehandling?.id?.let { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(BehandlingId(it)) },
-            valutakurser = valutakursService.hentValutakurser(BehandlingId(behandlingId)),
-            valutakurserForrigeBehandling = forrigeBehandling?.id?.let { valutakursService.hentValutakurser(BehandlingId(it)) },
+            utenlandskePeriodebeløp = utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(behandlingId),
+            utenlandskePeriodebeløpForrigeBehandling = forrigeBehandling?.id?.let { utenlandskPeriodebeløpService.hentUtenlandskePeriodebeløp(it) },
+            valutakurser = valutakursService.hentValutakurser(behandlingId),
+            valutakurserForrigeBehandling = forrigeBehandling?.id?.let { valutakursService.hentValutakurser(it) },
         )
     }
 }

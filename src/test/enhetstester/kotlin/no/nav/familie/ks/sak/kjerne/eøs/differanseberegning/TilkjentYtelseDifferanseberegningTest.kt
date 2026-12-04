@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.differanseberegning
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.util.toYearMonth
 import no.nav.familie.ks.sak.data.lagBehandling
 import no.nav.familie.ks.sak.data.tilfeldigPerson
@@ -40,7 +39,7 @@ class TilkjentYtelseDifferanseberegningTest {
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = barnsFødselsdato)
 
         val behandling = lagBehandling()
-        val behandlingId = BehandlingId(behandling.id)
+        val behandlingId = behandling.id
         val startMåned = barnsFødselsdato.toYearMonth()
 
         val vilkårsvurderingBygger =
@@ -115,7 +114,7 @@ class TilkjentYtelseDifferanseberegningTest {
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = barnsFødselsdato)
 
         val behandling = lagBehandling()
-        val behandlingId = BehandlingId(behandling.id)
+        val behandlingId = behandling.id
         val startMåned = barnsFødselsdato.toYearMonth()
 
         val vilkårsvurderingBygger =

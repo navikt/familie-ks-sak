@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp
 
 import io.mockk.every
 import io.mockk.mockk
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.common.util.førsteDagIInneværendeMåned
 import no.nav.familie.ks.sak.data.tilfeldigPerson
@@ -50,7 +49,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `skal tilpasse utenlandsk periodebeløp til endrede kompetanser`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
@@ -67,7 +66,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
                 .medKompetanse("--   ----", barn2, barn3, annenForeldersAktivitetsland = "N")
                 .byggKompetanser()
 
-        every { kompetanseRepository.findByBehandlingId(behandlingId.id) } returns kompetanser
+        every { kompetanseRepository.findByBehandlingId(behandlingId) } returns kompetanser
 
         // Act
         tilpassUtenlandskePeriodebeløpTilKompetanserService
@@ -87,7 +86,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `Slette et utenlandskPeriodebeløp-skjema skal resultere i et skjema uten innhold, men som fortsatt har utbetalingsland`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
 
@@ -117,7 +116,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
     @Test
     fun `Skal kunne lukke åpen utenlandskPeriodebeløp-skjema ved å sende inn identisk skjema med satt tom-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
 
@@ -158,7 +157,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = null,
                         tom = null,
@@ -177,7 +176,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = YearMonth.of(2026, 1),
                         tom = null,
@@ -196,7 +195,7 @@ internal class UtenlandskPeriodebeløpServiceTest {
         val feilmelding =
             assertThrows<FunksjonellFeil> {
                 utenlandskPeriodebeløpService.oppdaterUtenlandskPeriodebeløp(
-                    BehandlingId(1),
+                    1L,
                     UtenlandskPeriodebeløp(
                         fom = YearMonth.of(2025, 1),
                         tom = YearMonth.of(2026, 1),

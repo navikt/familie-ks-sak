@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.utbetalingsperiode
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.adopsjon.AdopsjonService
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.domene.Vedtak
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.domene.VedtaksperiodeMedBegrunnelser
@@ -31,7 +30,7 @@ class UtbetalingsperiodeGenerator(
         val personopplysningGrunnlag =
             personopplysningGrunnlagService.hentAktivPersonopplysningGrunnlagThrows(behandlingId = vedtak.behandling.id)
 
-        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(vedtak.behandling.id))
+        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(vedtak.behandling.id)
 
         val forskjøvetVilkårResultatTidslinjeMap =
             vilkårsvurdering.personResultater.tilForskjøvetOppfylteVilkårResultatTidslinjeMap(
@@ -43,7 +42,7 @@ class UtbetalingsperiodeGenerator(
             andelerTilkjentYtelse = andelerTilkjentYtelse,
             vedtak = vedtak,
             forskjøvetVilkårResultatTidslinjeMap = forskjøvetVilkårResultatTidslinjeMap,
-            kompetanser = kompetanseService.hentKompetanser(vedtak.behandling.behandlingId),
+            kompetanser = kompetanseService.hentKompetanser(vedtak.behandling.id),
         )
     }
 }

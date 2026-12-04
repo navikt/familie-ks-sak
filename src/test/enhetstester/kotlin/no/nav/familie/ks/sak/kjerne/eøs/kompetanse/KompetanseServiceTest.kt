@@ -3,7 +3,6 @@ package no.nav.familie.ks.sak.kjerne.eøs.kompetanse
 import io.mockk.every
 import io.mockk.mockk
 import no.nav.familie.ks.sak.api.dto.tilKompetanseDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.TestClockProvider
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.util.Periode
@@ -89,7 +88,7 @@ internal class KompetanseServiceTest {
     private val barn2 = randomAktør()
     private val barn3 = randomAktør()
     private val behandling = lagBehandling(kategori = BehandlingKategori.EØS)
-    private val behandlingId = BehandlingId(behandling.id)
+    private val behandlingId = behandling.id
 
     @BeforeEach
     fun init() {
@@ -97,7 +96,7 @@ internal class KompetanseServiceTest {
         every { personidentService.hentAktør(barn2.aktivFødselsnummer()) } returns barn2
         every { personidentService.hentAktør(barn3.aktivFødselsnummer()) } returns barn3
         every { endretUtbetalingAndelRepository.hentEndretUtbetalingerForBehandling(any()) } returns emptyList()
-        every { overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId.id) } returns emptyList()
+        every { overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId) } returns emptyList()
         every { adopsjonService.hentAlleAdopsjonerForBehandling(any()) } returns emptyList()
         every { personopplysningGrunnlagService.hentBarnaThrows(any()) } returns
             listOf(
@@ -113,7 +112,7 @@ internal class KompetanseServiceTest {
         // 2022.01-2022.08 for barn1 med resultat  NORGE_ER_SEKUNDÆRLAND
         val eksisterendeKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 8),
                 resultat = KompetanseResultat.NORGE_ER_SEKUNDÆRLAND,
@@ -123,7 +122,7 @@ internal class KompetanseServiceTest {
         // oppdatering er bare reduksjon i periode 2022.03-2022.07
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 3),
                 tom = YearMonth.of(2022, 7),
                 resultat = KompetanseResultat.NORGE_ER_SEKUNDÆRLAND,
@@ -142,7 +141,7 @@ internal class KompetanseServiceTest {
         // kompetanse med tre barn mellom 2022.01-2022.09, men andre verdiene er ikke satt enda
         val eksisterendeKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 9),
                 barnAktører = setOf(barn1, barn2, barn3),
@@ -156,7 +155,7 @@ internal class KompetanseServiceTest {
         // oppdateringen for barn2 og barn3 for periode 2022.03-2022.04 med primærland
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 3),
                 tom = YearMonth.of(2022, 4),
                 resultat = KompetanseResultat.NORGE_ER_PRIMÆRLAND,
@@ -211,10 +210,10 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kaste feil og ikke slette når kompetansen tilhører en annen behandling`() {
         // Arrange
-        val annenBehandlingId = BehandlingId(behandlingId.id + 1)
+        val annenBehandlingId = behandlingId + 1
         val kompetansePåAnnenBehandling =
             lagKompetanse(
-                behandlingId = annenBehandlingId.id,
+                behandlingId = annenBehandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 12),
                 barnAktører = setOf(randomAktør()),
@@ -234,7 +233,7 @@ internal class KompetanseServiceTest {
     fun `oppdatering som endrer deler av en kompetanse, skal resultarere i en splitt`() {
         val eksisterendeKompetanse1 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 3),
                 barnAktører = setOf(barn1),
@@ -242,14 +241,14 @@ internal class KompetanseServiceTest {
             )
         val eksisterendeKompetanse2 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 9),
                 barnAktører = setOf(barn2, barn3),
             )
         val eksisterendeKompetanse3 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 4),
                 tom = YearMonth.of(2022, 7),
                 barnAktører = setOf(barn1),
@@ -259,7 +258,7 @@ internal class KompetanseServiceTest {
 
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 2),
                 barnAktører = setOf(barn1),
@@ -297,7 +296,7 @@ internal class KompetanseServiceTest {
     fun `oppdaterKompetanse skal kunne sende inn oppdatering som overlapper flere kompetanser`() {
         val eksisterendeKompetanse1 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 3),
                 barnAktører = setOf(barn1),
@@ -305,14 +304,14 @@ internal class KompetanseServiceTest {
             )
         val eksisterendeKompetanse2 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 9),
                 barnAktører = setOf(barn2, barn3),
             )
         val eksisterendeKompetanse3 =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 4),
                 tom = YearMonth.of(2022, 7),
                 barnAktører = setOf(barn1),
@@ -322,7 +321,7 @@ internal class KompetanseServiceTest {
 
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 3),
                 tom = YearMonth.of(2022, 5),
                 barnAktører = setOf(barn1, barn2, barn3),
@@ -373,7 +372,7 @@ internal class KompetanseServiceTest {
     fun `oppdaterKompetanse skal kunne lukke åpen kompetanse ved å sende inn identisk skjema med tom dato`() {
         // Åpen (tom dato er null) kompetanse med sekundærland for tre barn
         lagKompetanse(
-            behandlingId = behandlingId.id,
+            behandlingId = behandlingId,
             fom = YearMonth.of(2022, 1),
             tom = null,
             barnAktører = setOf(barn1, barn2, barn3),
@@ -383,7 +382,7 @@ internal class KompetanseServiceTest {
         // Endrer kun tom dato fra null til en gitt dato
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 3),
                 barnAktører = setOf(barn1, barn2, barn3),
@@ -415,7 +414,7 @@ internal class KompetanseServiceTest {
     fun `oppdaterKompetanse skal kunne forkorte tom dato ved å sende inn identisk skjema med tidligere tom dato`() {
         // Kompetanse med sekundærland for tre barn med tom dato
         lagKompetanse(
-            behandlingId = behandlingId.id,
+            behandlingId = behandlingId,
             fom = YearMonth.of(2022, 1),
             tom = YearMonth.of(2022, 7),
             barnAktører = setOf(barn1, barn2, barn3),
@@ -425,7 +424,7 @@ internal class KompetanseServiceTest {
         // Endrer kun tom dato til tidligere tidspunkt
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = YearMonth.of(2022, 3),
                 barnAktører = setOf(barn1, barn2, barn3),
@@ -457,7 +456,7 @@ internal class KompetanseServiceTest {
     fun `oppdaterKompetanse skal opprette tomt skjema for barn som fjernes fra ellers uendret skjema`() {
         // Åpen (tom dato er null) kompetanse med sekundærland for tre barn
         lagKompetanse(
-            behandlingId = behandlingId.id,
+            behandlingId = behandlingId,
             fom = YearMonth.of(2022, 1),
             tom = null,
             barnAktører = setOf(barn1, barn2, barn3),
@@ -467,7 +466,7 @@ internal class KompetanseServiceTest {
         // Fjerner barn3 fra gjeldende skjema, ellers likt
         val oppdateresKompetanse =
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = YearMonth.of(2022, 1),
                 tom = null,
                 barnAktører = setOf(barn1, barn2),
@@ -499,9 +498,9 @@ internal class KompetanseServiceTest {
     inner class TilpassKompetanse {
         @BeforeEach
         fun setup() {
-            every { personopplysningGrunnlagRepository.hentByBehandling(behandlingId.id) } returns
+            every { personopplysningGrunnlagRepository.hentByBehandling(behandlingId) } returns
                 lagPersonopplysningGrunnlag(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     søkerAktør = søker,
                     barnasIdenter = listOf(barn1, barn2).map { it.aktivFødselsnummer() },
                     barnAktør = listOf(barn1, barn2),
@@ -515,7 +514,7 @@ internal class KompetanseServiceTest {
             val tom = fom.plusMonths(10).sisteDagIMåned()
             val tomForBarn2 = fom.plusMonths(6).sisteDagIMåned()
 
-            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId.id) } returns
+            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId) } returns
                 lagVilkårsvurdering(
                     // søkersperiode avslutter etter nå tidspunkt
                     søkersperiode = Periode(fom, tom),
@@ -549,7 +548,7 @@ internal class KompetanseServiceTest {
             val tom = fom.plusMonths(10).sisteDagIMåned()
             val tomForBarn2 = fom.plusMonths(3).sisteDagIMåned()
 
-            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId.id) } returns
+            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId) } returns
                 lagVilkårsvurdering(
                     // søkersperiode avslutter etter nåtidspunkt
                     søkersperiode = Periode(fom, tom),
@@ -593,20 +592,20 @@ internal class KompetanseServiceTest {
             val kompetanseTom = vilkårTom.toYearMonth()
 
             lagKompetanse(
-                behandlingId = behandlingId.id,
+                behandlingId = behandlingId,
                 fom = kompetanseFom,
                 tom = kompetanseTom,
                 barnAktører = setOf(barn1, barn2),
                 resultat = KompetanseResultat.NORGE_ER_SEKUNDÆRLAND,
             ).lagreTil(kompetanseRepository)
 
-            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId.id) } returns
+            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId) } returns
                 lagVilkårsvurdering(
                     søkersperiode = Periode(vilkårFom, vilkårTom),
                     barnasperioder = listOf(barn1, barn2).associateWith { Pair(vilkårFom, vilkårTom) },
                 )
 
-            every { overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId.id) } returns
+            every { overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId) } returns
                 listOf(
                     lagOvergangsordningAndel(
                         aktør = barn1,
@@ -682,10 +681,10 @@ internal class KompetanseServiceTest {
                 )
 
             // Act
-            kompetanseService.tilpassKompetanse(nasjonalBehandling.behandlingId)
+            kompetanseService.tilpassKompetanse(nasjonalBehandling.id)
 
             // Assert
-            val kompetanser = kompetanseService.hentKompetanser(nasjonalBehandling.behandlingId).sortedBy { it.fom }
+            val kompetanser = kompetanseService.hentKompetanser(nasjonalBehandling.id).sortedBy { it.fom }
             assertThat(kompetanser).isEmpty()
         }
 
@@ -694,7 +693,7 @@ internal class KompetanseServiceTest {
             // Arrange
             val eksisterendeKompetanse1 =
                 lagKompetanse(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     fom = YearMonth.of(2022, 1),
                     tom = YearMonth.of(2022, 2),
                     barnAktører = setOf(barn1),
@@ -702,14 +701,14 @@ internal class KompetanseServiceTest {
                 )
             val eksisterendeKompetanse2 =
                 lagKompetanse(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     fom = YearMonth.of(2022, 1),
                     tom = YearMonth.of(2022, 2),
                     barnAktører = setOf(barn2, barn3),
                 )
             val eksisterendeKompetanse3 =
                 lagKompetanse(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     fom = YearMonth.of(2022, 3),
                     tom = YearMonth.of(2022, 5),
                     barnAktører = setOf(barn1, barn2, barn3),
@@ -717,7 +716,7 @@ internal class KompetanseServiceTest {
                 )
             val eksisterendeKompetanse4 =
                 lagKompetanse(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     fom = YearMonth.of(2022, 6),
                     tom = YearMonth.of(2022, 7),
                     barnAktører = setOf(barn1),
@@ -725,7 +724,7 @@ internal class KompetanseServiceTest {
                 )
             val eksisterendeKompetanse5 =
                 lagKompetanse(
-                    behandlingId = behandlingId.id,
+                    behandlingId = behandlingId,
                     fom = YearMonth.of(2022, 6),
                     tom = YearMonth.of(2022, 9),
                     barnAktører = setOf(barn2, barn3),
@@ -743,7 +742,7 @@ internal class KompetanseServiceTest {
             val fomForBarn2 = fom.plusMonths(2)
             val tomForBarn2 = fomForBarn2.plusMonths(3).sisteDagIMåned()
 
-            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId.id) } returns
+            every { vilkårsvurderingRepository.finnAktivForBehandling(behandlingId) } returns
                 lagVilkårsvurdering(
                     // søkersperiode 2022-01-2022-11
                     søkersperiode = Periode(fom, tom),
@@ -806,8 +805,8 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kopiere over kompetanse-skjema fra forrige behandling til ny behandling`() {
         // Arrange
-        val behandlingId1 = BehandlingId(10L)
-        val behandlingId2 = BehandlingId(11L)
+        val behandlingId1 = 10L
+        val behandlingId2 = 11L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -841,13 +840,13 @@ internal class KompetanseServiceTest {
         assertThat(kompetanserBehandling2).hasSize(kompetanserBehandling2.size).containsAll(kompetanser)
 
         kompetanserBehandling2.forEach {
-            assertEquals(behandlingId2.id, it.behandlingId)
+            assertEquals(behandlingId2, it.behandlingId)
         }
 
         val kompetanserBehandling1 = kompetanseService.hentKompetanser(behandlingId1)
 
         kompetanserBehandling1.forEach {
-            assertEquals(behandlingId1.id, it.behandlingId)
+            assertEquals(behandlingId1, it.behandlingId)
         }
 
         assertThat(kompetanserBehandling1).hasSize(kompetanserBehandling1.size).containsAll(kompetanser)
@@ -856,8 +855,8 @@ internal class KompetanseServiceTest {
     @Test
     fun `skal kopiere kompetanser fra en behandling til en annen behandling, og overskrive eksisterende`() {
         // Arrange
-        val behandlingId1 = BehandlingId(10L)
-        val behandlingId2 = BehandlingId(22L)
+        val behandlingId1 = 10L
+        val behandlingId2 = 22L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
         val barn2 = tilfeldigPerson(personType = PersonType.BARN)
         val barn3 = tilfeldigPerson(personType = PersonType.BARN)
@@ -882,7 +881,7 @@ internal class KompetanseServiceTest {
         assertThat(kompetanserBehandling2EtterEndring).hasSize(kompetanserBehandling2EtterEndring.size).containsAll(kompetanser1)
 
         kompetanserBehandling2EtterEndring.forEach {
-            assertEquals(behandlingId2.id, it.behandlingId)
+            assertEquals(behandlingId2, it.behandlingId)
         }
 
         val kompetanserBehandling1EtterEndring = kompetanseService.hentKompetanser(behandlingId1)
@@ -890,7 +889,7 @@ internal class KompetanseServiceTest {
         assertThat(kompetanserBehandling1EtterEndring).hasSize(kompetanserBehandling1EtterEndring.size).containsAll(kompetanser1)
 
         kompetanserBehandling1EtterEndring.forEach {
-            assertEquals(behandlingId1.id, it.behandlingId)
+            assertEquals(behandlingId1, it.behandlingId)
         }
     }
 

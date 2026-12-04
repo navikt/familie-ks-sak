@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode
 
 import no.nav.familie.ks.sak.api.dto.UtvidetVedtaksperiodeMedBegrunnelserDto
 import no.nav.familie.ks.sak.api.dto.tilUtvidetVedtaksperiodeMedBegrunnelserDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.common.util.TIDENES_ENDE
@@ -325,7 +324,7 @@ class VedtaksperiodeService(
         val vedtak = vedtakRepository.findByBehandlingAndAktiv(behandlingId)
 
         val sanityBegrunnelser = sanityService.hentSanityBegrunnelser()
-        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = BehandlingId(behandlingId))
+        val adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = behandlingId)
 
         // For revurderinger med årsak klage skal fritekst støttes på alle begrunnelser
         val alleBegrunnelserSkalStøtteFritekst = behandling.erRevurderingKlage()
@@ -437,7 +436,7 @@ class VedtaksperiodeService(
 
         val andelerTilkjentYtelse = andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandling.id).map { it.andel }
 
-        val utfylteKompetanser = kompetanseService.hentUtfylteKompetanser(behandling.behandlingId)
+        val utfylteKompetanser = kompetanseService.hentUtfylteKompetanser(behandling.id)
 
         return utvidedeVedtaksperioderMedBegrunnelser.sortedBy { it.fom }.map { utvidetVedtaksperiodeMedBegrunnelser ->
 
@@ -455,7 +454,7 @@ class VedtaksperiodeService(
                         sanityBegrunnelser = sanityBegrunnelser,
                         kompetanser = utfylteKompetanser,
                         personopplysningGrunnlag = persongrunnlag,
-                        adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(behandling.id)),
+                        adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandling.id),
                         overgangsordningAndeler = overgangsordningAndelService.hentOvergangsordningAndeler(behandling.id),
                         personResultater = vilkårsvurdering.personResultater.toList(),
                         endretUtbetalingsandeler = endreteUtbetalinger,

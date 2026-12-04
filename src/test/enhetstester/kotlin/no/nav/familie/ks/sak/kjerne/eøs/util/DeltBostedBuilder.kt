@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.util
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.data.lagEndretUtbetalingAndel
 import no.nav.familie.ks.sak.kjerne.beregning.EndretUtbetalingAndelMedAndelerTilkjentYtelse
 import no.nav.familie.ks.sak.kjerne.beregning.domene.TilkjentYtelse
@@ -16,7 +15,7 @@ import java.time.YearMonth
 class DeltBostedBuilder(
     startMåned: YearMonth = jan(2020),
     internal val tilkjentYtelse: TilkjentYtelse,
-) : SkjemaBuilder<DeltBosted, DeltBostedBuilder>(startMåned, BehandlingId(tilkjentYtelse.behandling.id)) {
+) : SkjemaBuilder<DeltBosted, DeltBostedBuilder>(startMåned, tilkjentYtelse.behandling.id) {
     fun medDeltBosted(
         k: String,
         vararg barn: Person,

@@ -3,7 +3,6 @@ package no.nav.familie.ks.sak.kjerne.behandling.steg.iverksettmotoppdrag
 import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.kontrakter.felles.oppdrag.OppdragId
 import no.nav.familie.kontrakter.felles.oppdrag.OppdragStatus
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.config.TaskRepositoryWrapper
 import no.nav.familie.ks.sak.integrasjon.oppdrag.OppdragBackendKlient
 import no.nav.familie.ks.sak.integrasjon.økonomi.utbetalingsoppdrag.FAGSYSTEM
@@ -49,7 +48,7 @@ class HentStatusFraOppdragTask(
         val oppdragId = statusFraOppdragDto.oppdragId
         logger.info("Henter status fra oppdrag for oppdragId=$oppdragId,behandlingId=${statusFraOppdragDto.behandlingsId}")
 
-        val statusFraOppdrag = hentStatus(oppdragId = oppdragId, behandlingId = BehandlingId(statusFraOppdragDto.behandlingsId))
+        val statusFraOppdrag = hentStatus(oppdragId = oppdragId, behandlingId = statusFraOppdragDto.behandlingsId)
         logger.info("Mottok status '$statusFraOppdrag' fra oppdrag")
 
         when (statusFraOppdrag) {
@@ -72,9 +71,9 @@ class HentStatusFraOppdragTask(
 
     fun hentStatus(
         oppdragId: OppdragId,
-        behandlingId: BehandlingId,
+        behandlingId: Long,
     ): OppdragStatus =
-        if (tilkjentYtelseRepository.hentTilkjentYtelseForBehandling(behandlingId.id).skalIverksettesMotOppdrag()) {
+        if (tilkjentYtelseRepository.hentTilkjentYtelseForBehandling(behandlingId).skalIverksettesMotOppdrag()) {
             oppdragBackendKlient.hentStatus(oppdragId)
         } else {
             OppdragStatus.KVITTERT_OK

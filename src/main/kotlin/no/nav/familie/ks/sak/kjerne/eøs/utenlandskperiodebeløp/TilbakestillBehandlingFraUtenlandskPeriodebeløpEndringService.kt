@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.behandling.TilbakestillBehandlingService
 import no.nav.familie.ks.sak.kjerne.eøs.felles.endringsabonnent.EøsSkjemaEndringAbonnent
 import no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp.domene.UtenlandskPeriodebeløp
@@ -12,10 +11,10 @@ class TilbakestillBehandlingFraUtenlandskPeriodebeløpEndringService(
     @Lazy private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingService,
 ) : EøsSkjemaEndringAbonnent<UtenlandskPeriodebeløp> {
     override fun skjemaerEndret(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         endretTil: List<UtenlandskPeriodebeløp>,
     ) {
         tilbakestillBehandlingTilBehandlingsresultatService
-            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId.id)
+            .tilbakestillBehandlingTilBehandlingsresultat(behandlingId)
     }
 }
