@@ -64,7 +64,7 @@
 
         <!-- Test -->
         <cucumber.version>8.1.0</cucumber.version>
-        <rest-assured.version>6.3.0</rest-assured.version>
+        <rest-assured.version>7.0.0</rest-assured.version>
         <mock-oauth2-server.version>7.0.2</mock-oauth2-server.version>
         <testcontainers.postgresql.version>1.21.4</testcontainers.postgresql.version>
         <mockk.version>1.14.12</mockk.version>
@@ -418,6 +418,12 @@
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>kotlin-extensions</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path-gpath</artifactId>
             <version>${rest-assured.version}</version>
             <scope>test</scope>
         </dependency>
