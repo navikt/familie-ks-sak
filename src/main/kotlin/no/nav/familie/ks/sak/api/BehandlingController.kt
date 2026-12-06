@@ -207,7 +207,7 @@ class BehandlingController(
             behandlingId = behandlingId,
             event = AuditLoggerEvent.ACCESS,
             minimumBehandlerRolle = BehandlerRolle.VEILEDER,
-            handling = "hent utbetalingsperioder",
+            handling = "hente utbetalingsperioder",
         )
 
         return ResponseEntity.ok(Ressurs.success(behandlingService.hentUtbetalingsperioder(behandlingId = behandlingId)))
