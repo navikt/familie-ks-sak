@@ -3,7 +3,6 @@ package no.nav.familie.ks.sak.kjerne.behandling.steg
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.data.lagBehandling
 import no.nav.familie.ks.sak.kjerne.adopsjon.AdopsjonService
 import no.nav.familie.ks.sak.kjerne.behandling.domene.BehandlingRepository
@@ -61,16 +60,16 @@ class RegistrerPersongrunnlagEnhetTest {
         // Assert
         verify(exactly = 1) {
             kompetanseService.kopierOgErstattKompetanser(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             valutakursService.kopierOgErstattValutakurser(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             utenlandskPeriodebeløpService.kopierOgErstattUtenlandskPeriodebeløp(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             endretUtbetalingAndelService.kopierEndretUtbetalingAndelFraForrigeBehandling(
                 behandling = behandling2,
@@ -98,16 +97,16 @@ class RegistrerPersongrunnlagEnhetTest {
         // Assert
         verify(exactly = 0) {
             kompetanseService.kopierOgErstattKompetanser(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             valutakursService.kopierOgErstattValutakurser(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             utenlandskPeriodebeløpService.kopierOgErstattUtenlandskPeriodebeløp(
-                BehandlingId(sisteVedtatteBehandling.id),
-                BehandlingId(behandling2.id),
+                sisteVedtatteBehandling.id,
+                behandling2.id,
             )
             endretUtbetalingAndelService.kopierEndretUtbetalingAndelFraForrigeBehandling(
                 behandling = behandling2,

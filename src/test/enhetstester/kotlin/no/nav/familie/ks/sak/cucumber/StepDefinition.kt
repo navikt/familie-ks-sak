@@ -12,7 +12,6 @@ import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.ks.sak.api.dto.BarnMedOpplysningerDto
 import no.nav.familie.ks.sak.api.dto.SøkerMedOpplysningerDto
 import no.nav.familie.ks.sak.api.dto.SøknadDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.TestClockProvider
 import no.nav.familie.ks.sak.common.domeneparser.Domenebegrep
 import no.nav.familie.ks.sak.common.domeneparser.VedtaksperiodeMedBegrunnelserParser
@@ -628,8 +627,8 @@ class StepDefinition {
 
         val kompetanseService = mockk<KompetanseService>()
         every { kompetanseService.hentKompetanser(any()) } answers {
-            val behandlingId = firstArg<BehandlingId>()
-            kompetanser[behandlingId.id] ?: emptyList()
+            val behandlingId = firstArg<Long>()
+            kompetanser[behandlingId] ?: emptyList()
         }
 
         val clockProvider = TestClockProvider.lagClockProviderMedFastTidspunkt(dagensDato)
@@ -689,9 +688,9 @@ class StepDefinition {
         }
 
         val kompetanseService = mockk<KompetanseService>()
-        every { kompetanseService.hentKompetanser(any<BehandlingId>()) } answers {
-            val behandlingId = firstArg<BehandlingId>()
-            kompetanser[behandlingId.id] ?: emptyList()
+        every { kompetanseService.hentKompetanser(any<Long>()) } answers {
+            val behandlingId = firstArg<Long>()
+            kompetanser[behandlingId] ?: emptyList()
         }
 
         val utbetalingsperiodeGenerator =

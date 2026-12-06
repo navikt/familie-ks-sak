@@ -5,7 +5,6 @@ import no.nav.familie.kontrakter.felles.tilbakekreving.Tilbakekrevingsvalg
 import no.nav.familie.ks.sak.api.dto.BehandlingStegDto
 import no.nav.familie.ks.sak.api.dto.BesluttVedtakDto
 import no.nav.familie.ks.sak.api.dto.BrevmottakerDto
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.config.TaskRepositoryWrapper
 import no.nav.familie.ks.sak.config.featureToggle.FeatureToggle
@@ -73,7 +72,7 @@ class BeslutteVedtakSteg(
 
         validerAtBehandlingKanBesluttes(behandling)
 
-        validerBrevmottakere(BehandlingId(behandling.id), besluttVedtakDto.beslutning.erGodkjent())
+        validerBrevmottakere(behandling.id, besluttVedtakDto.beslutning.erGodkjent())
 
         val totrinnskontroll =
             totrinnskontrollService.besluttTotrinnskontroll(
@@ -149,10 +148,10 @@ class BeslutteVedtakSteg(
     }
 
     private fun validerBrevmottakere(
-        behandlingId: BehandlingId,
+        behandlingId: Long,
         totrinnskontrollErGodkjent: Boolean,
     ) {
-        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId.id).map { BrevmottakerDto.fra(it) }
+        val brevmottakere = brevmottakerService.hentBrevmottakere(behandlingId).map { BrevmottakerDto.fra(it) }
         if (totrinnskontrollErGodkjent && !BrevmottakerAdresseValidering.harBrevmottakereGyldigAddresse(brevmottakere)) {
             throw FunksjonellFeil(
                 melding = "Det finnes ugyldige brevmottakere, vi kan ikke beslutte vedtaket",

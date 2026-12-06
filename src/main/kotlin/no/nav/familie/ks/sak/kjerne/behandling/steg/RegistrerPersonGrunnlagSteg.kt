@@ -51,13 +51,13 @@ class RegistrerPersonGrunnlagSteg(
             )
 
             eøsSkjemaerForNyBehandlingService.kopierEøsSkjemaer(
-                forrigeBehandlingSomErVedtattId = sisteVedtattBehandling.behandlingId,
-                behandlingId = behandling.behandlingId,
+                forrigeBehandlingSomErVedtattId = sisteVedtattBehandling.id,
+                behandlingId = behandling.id,
             )
 
             adopsjonService.kopierAdopsjonerFraForrigeBehandling(
-                behandlingId = behandling.behandlingId,
-                forrigeBehandlingId = sisteVedtattBehandling.behandlingId,
+                behandlingId = behandling.id,
+                forrigeBehandlingId = sisteVedtattBehandling.id,
             )
         }
     }

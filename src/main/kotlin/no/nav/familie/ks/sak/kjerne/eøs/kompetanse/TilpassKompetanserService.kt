@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.kompetanse
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.ClockProvider
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.tidslinje.utvidelser.tilSeparateTidslinjerForBarna
@@ -48,16 +47,16 @@ class TilpassKompetanserService(
     private val kompetanseSkjemaService = EøsSkjemaService(kompetanseRepository, kompetanseEndringsAbonnenter)
 
     @Transactional
-    fun tilpassKompetanser(behandlingId: BehandlingId) {
+    fun tilpassKompetanser(behandlingId: Long) {
         val eksisterendeKompetanser = kompetanseSkjemaService.hentMedBehandlingId(behandlingId)
         val barnasRegelverkResultatTidslinjer = vilkårsvurderingTidslinjeService.hentBarnasRegelverkResultatTidslinjer(behandlingId)
-        val endretUtbetalingAndeler = endretUtbetalingAndelRepository.hentEndretUtbetalingerForBehandling(behandlingId.id)
-        val overgangsordningAndeler = overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId.id)
-        val barna = personopplysningGrunnlagService.hentBarnaThrows(behandlingId.id)
+        val endretUtbetalingAndeler = endretUtbetalingAndelRepository.hentEndretUtbetalingerForBehandling(behandlingId)
+        val overgangsordningAndeler = overgangsordningAndelRepository.hentOvergangsordningAndelerForBehandling(behandlingId)
+        val barna = personopplysningGrunnlagService.hentBarnaThrows(behandlingId)
         val barnaAktør = barna.map { it.aktør }.toSet()
 
         val annenForelderOmfattetAvNorskLovgivningTidslinje =
-            vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = behandlingId.id)
+            vilkårsvurderingTidslinjeService.hentAnnenForelderOmfattetAvNorskLovgivningTidslinje(behandlingId = behandlingId)
 
         val barnasSkalIkkeUtbetalesTidslinjer = endretUtbetalingAndeler.tilBarnasSkalIkkeUtbetalesTidslinjer(barnaAktør)
         val utfylteOvergangsordningAndeler = overgangsordningAndeler.utfyltePerioder()

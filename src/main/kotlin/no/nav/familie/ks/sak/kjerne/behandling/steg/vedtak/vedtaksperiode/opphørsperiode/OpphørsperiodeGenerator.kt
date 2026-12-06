@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.opphørsperiode
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.kjerne.adopsjon.AdopsjonService
 import no.nav.familie.ks.sak.kjerne.behandling.domene.Behandling
@@ -62,7 +61,7 @@ class OpphørsperiodeGenerator(
                 ?: throw Feil("Fant ikke vilkårsvurdering på behandling $behandling")
 
         val adopsjonerIBehandling =
-            adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = BehandlingId(behandling.id))
+            adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = behandling.id)
 
         val endringstidspunktForBehandling = endringstidspunktService.finnEndringstidspunktForBehandling(behandling)
 

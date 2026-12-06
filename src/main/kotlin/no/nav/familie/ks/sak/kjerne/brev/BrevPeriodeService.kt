@@ -1,7 +1,6 @@
 
 package no.nav.familie.ks.sak.kjerne.brev
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.util.TIDENES_MORGEN
 import no.nav.familie.ks.sak.common.util.toYearMonth
@@ -68,7 +67,7 @@ class BrevPeriodeService(
             andelerTilkjentYtelseOgEndreteUtbetalingerService.finnAndelerTilkjentYtelseMedEndreteUtbetalinger(
                 behandlingId,
             )
-        val kompetanser = kompetanseService.hentKompetanser(behandlingId = BehandlingId(behandlingId))
+        val kompetanser = kompetanseService.hentKompetanser(behandlingId = behandlingId)
 
         return utvidetVedtaksperioderMedBegrunnelser
             .sortedBy { it.fom }
@@ -93,7 +92,7 @@ class BrevPeriodeService(
                     landkoder = integrasjonKlient.hentLandkoderISO2(),
                     erFørsteVedtaksperiode = erFørsteVedtaksperiodePåFagsak,
                     overgangsordningAndeler = overgangsordningAndelService.hentOvergangsordningAndeler(behandlingId),
-                    adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(behandlingId)),
+                    adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId),
                 ).genererBrevPeriodeDto()
             }
     }

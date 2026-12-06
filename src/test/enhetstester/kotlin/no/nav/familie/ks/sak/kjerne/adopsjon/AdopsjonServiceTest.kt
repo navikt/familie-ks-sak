@@ -4,7 +4,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.data.randomAktør
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -17,11 +16,11 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal lagre adopsjonsdato hvis det ikke finnes fra før`() {
         // Arrange
-        val behandlingId = BehandlingId(1.toLong())
+        val behandlingId = 1.toLong()
         val barnAktør = randomAktør()
         val adopsjonsdato = LocalDate.now().minusYears(1)
 
-        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, any()) } returns null
+        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, any()) } returns null
 
         val nyAdopsjonSlot = slot<Adopsjon>()
         every { adopsjonRepository.saveAndFlush(capture(nyAdopsjonSlot)) } returns mockk()
@@ -34,7 +33,7 @@ class AdopsjonServiceTest {
         verify(exactly = 1) { adopsjonRepository.saveAndFlush(any()) }
 
         val lagretAdopsjon = nyAdopsjonSlot.captured
-        assertThat(lagretAdopsjon.behandlingId).isEqualTo(behandlingId.id)
+        assertThat(lagretAdopsjon.behandlingId).isEqualTo(behandlingId)
         assertThat(lagretAdopsjon.aktør).isEqualTo(barnAktør)
         assertThat(lagretAdopsjon.adopsjonsdato).isEqualTo(adopsjonsdato)
     }
@@ -42,12 +41,12 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal slette gammel adopsjonsdato og lagre ny`() {
         // Arrange
-        val behandlingId = BehandlingId(1.toLong())
+        val behandlingId = 1.toLong()
         val barnAktør = randomAktør()
-        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId.id, aktør = barnAktør, adopsjonsdato = LocalDate.now().minusYears(2))
+        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId, aktør = barnAktør, adopsjonsdato = LocalDate.now().minusYears(2))
         val nyAdopsjonsdato = LocalDate.now().minusYears(1)
 
-        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, any()) } returns gammelAdopsjon
+        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, any()) } returns gammelAdopsjon
 
         val gammelAdopsjonSlot = slot<Adopsjon>()
         val nyAdopsjonSlot = slot<Adopsjon>()
@@ -63,7 +62,7 @@ class AdopsjonServiceTest {
         verify(exactly = 1) { adopsjonRepository.saveAndFlush(any()) }
 
         val lagretAdopsjon = nyAdopsjonSlot.captured
-        assertThat(lagretAdopsjon.behandlingId).isEqualTo(behandlingId.id)
+        assertThat(lagretAdopsjon.behandlingId).isEqualTo(behandlingId)
         assertThat(lagretAdopsjon.aktør).isEqualTo(barnAktør)
         assertThat(lagretAdopsjon.adopsjonsdato).isEqualTo(nyAdopsjonsdato)
     }
@@ -71,11 +70,11 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal slette gammel adopsjonsdato hvis ny adopsjonsdato er null`() {
         // Arrange
-        val behandlingId = BehandlingId(1.toLong())
+        val behandlingId = 1.toLong()
         val barnAktør = randomAktør()
-        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId.id, aktør = barnAktør, adopsjonsdato = LocalDate.now().minusYears(2))
+        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId, aktør = barnAktør, adopsjonsdato = LocalDate.now().minusYears(2))
 
-        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, any()) } returns gammelAdopsjon
+        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, any()) } returns gammelAdopsjon
 
         val gammelAdopsjonSlot = slot<Adopsjon>()
         every { adopsjonRepository.delete(capture(gammelAdopsjonSlot)) } returns mockk()
@@ -92,12 +91,12 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal ikke gjøre noen ting hvis ny adopsjonsdato er lik eksisterende`() {
         // Arrange
-        val behandlingId = BehandlingId(1.toLong())
+        val behandlingId = 1.toLong()
         val barnAktør = randomAktør()
         val adopsjonsdato = LocalDate.now().minusYears(1)
-        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId.id, aktør = barnAktør, adopsjonsdato = adopsjonsdato)
+        val gammelAdopsjon = Adopsjon(behandlingId = behandlingId, aktør = barnAktør, adopsjonsdato = adopsjonsdato)
 
-        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, any()) } returns gammelAdopsjon
+        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, any()) } returns gammelAdopsjon
 
         // Act
         adopsjonService.oppdaterAdopsjonsdato(behandlingId, aktør = barnAktør, nyAdopsjonsdato = adopsjonsdato)
@@ -110,10 +109,10 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal ikke gjøre noen ting hvis det verken finnes eksisterende eller ny adopsjonsdato`() {
         // Arrange
-        val behandlingId = BehandlingId(1.toLong())
+        val behandlingId = 1.toLong()
         val barnAktør = randomAktør()
 
-        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId.id, any()) } returns null
+        every { adopsjonRepository.finnAdopsjonForAktørIBehandling(behandlingId, any()) } returns null
 
         // Act
         adopsjonService.oppdaterAdopsjonsdato(behandlingId, aktør = barnAktør, nyAdopsjonsdato = null)
@@ -126,8 +125,8 @@ class AdopsjonServiceTest {
     @Test
     fun `Skal kopiere adopsjoner fra forrige behandling`() {
         // Arrange
-        val forrigeBehandlingId = BehandlingId(1.toLong())
-        val behandlingId = BehandlingId(2.toLong())
+        val forrigeBehandlingId = 1.toLong()
+        val behandlingId = 2.toLong()
         val barn1Aktør = randomAktør()
         val barn2Aktør = randomAktør()
 
@@ -136,11 +135,11 @@ class AdopsjonServiceTest {
 
         val adopsjonerForrigeBehandling =
             listOf(
-                Adopsjon(behandlingId = forrigeBehandlingId.id, aktør = barn1Aktør, adopsjonsdato = adopsjonsdatoBarn1),
-                Adopsjon(behandlingId = forrigeBehandlingId.id, aktør = barn2Aktør, adopsjonsdato = adopsjonsdatoBarn2),
+                Adopsjon(behandlingId = forrigeBehandlingId, aktør = barn1Aktør, adopsjonsdato = adopsjonsdatoBarn1),
+                Adopsjon(behandlingId = forrigeBehandlingId, aktør = barn2Aktør, adopsjonsdato = adopsjonsdatoBarn2),
             )
 
-        every { adopsjonRepository.hentAlleAdopsjonerForBehandling(forrigeBehandlingId.id) } returns adopsjonerForrigeBehandling
+        every { adopsjonRepository.hentAlleAdopsjonerForBehandling(forrigeBehandlingId) } returns adopsjonerForrigeBehandling
 
         val nyeAdopsjoner = mutableListOf<Adopsjon>()
         every { adopsjonRepository.save(capture(nyeAdopsjoner)) } returns mockk()
@@ -153,11 +152,11 @@ class AdopsjonServiceTest {
 
         assertThat(nyeAdopsjoner).hasSize(2)
 
-        assertThat(nyeAdopsjoner[0].behandlingId).isEqualTo(behandlingId.id)
+        assertThat(nyeAdopsjoner[0].behandlingId).isEqualTo(behandlingId)
         assertThat(nyeAdopsjoner[0].aktør).isEqualTo(barn1Aktør)
         assertThat(nyeAdopsjoner[0].adopsjonsdato).isEqualTo(adopsjonsdatoBarn1)
 
-        assertThat(nyeAdopsjoner[1].behandlingId).isEqualTo(behandlingId.id)
+        assertThat(nyeAdopsjoner[1].behandlingId).isEqualTo(behandlingId)
         assertThat(nyeAdopsjoner[1].aktør).isEqualTo(barn2Aktør)
         assertThat(nyeAdopsjoner[1].adopsjonsdato).isEqualTo(adopsjonsdatoBarn2)
     }

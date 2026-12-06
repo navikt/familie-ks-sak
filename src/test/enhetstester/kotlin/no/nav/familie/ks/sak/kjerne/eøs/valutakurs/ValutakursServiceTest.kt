@@ -2,7 +2,6 @@ package no.nav.familie.ks.sak.kjerne.eøs.valutakurs
 
 import io.mockk.every
 import io.mockk.mockk
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.util.førsteDagIInneværendeMåned
 import no.nav.familie.ks.sak.data.tilfeldigPerson
 import no.nav.familie.ks.sak.kjerne.eøs.felles.domene.EøsSkjemaRepository
@@ -49,7 +48,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `skal tilpasse utenlandsk periodebeløp til endrede kompetanser`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val barn1 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
         val barn2 = tilfeldigPerson(personType = PersonType.BARN, fødselsdato = jan(2020).førsteDagIInneværendeMåned())
@@ -64,7 +63,7 @@ internal class ValutakursServiceTest {
                 .medBeløp("  777777777", "EUR", "N", barn1)
                 .bygg()
 
-        every { utenlandskPeriodebeløpRepository.findByBehandlingId(behandlingId.id) } returns utenlandskePeriodebeløp
+        every { utenlandskPeriodebeløpRepository.findByBehandlingId(behandlingId) } returns utenlandskePeriodebeløp
 
         // Act
         tilpassValutakurserTilUtenlandskePeriodebeløpService.tilpassValutakursTilUtenlandskPeriodebeløp(behandlingId)
@@ -85,7 +84,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `slette et valutakurs-skjema skal resultere i et skjema uten innhold, men som fortsatt har valutakoden`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
 
         val lagretValutakurs =
             valutakursRepository
@@ -120,7 +119,7 @@ internal class ValutakursServiceTest {
     @Test
     fun `skal kunne lukke åpen valutakurs ved å sende inn identisk skjema med til-og-med-dato`() {
         // Arrange
-        val behandlingId = BehandlingId(10L)
+        val behandlingId = 10L
         val barn1 = tilfeldigPerson(personType = PersonType.BARN)
 
         // Åpen (til-og-med er null) valutakurs for ett barn

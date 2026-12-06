@@ -6,7 +6,6 @@ import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.slot
 import io.mockk.verify
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.exception.Feil
 import no.nav.familie.ks.sak.common.util.TIDENES_MORGEN
 import no.nav.familie.ks.sak.data.lagBehandling
@@ -337,7 +336,7 @@ internal class VedtaksperiodeServiceTest {
             every { behandlingRepository.hentBehandling(avsluttetBehandling.id) } returns avsluttetBehandling
             every { vedtakRepository.findByBehandlingAndAktiv(avsluttetBehandling.id) } returns vedtak
             every { sanityService.hentSanityBegrunnelser() } returns emptyList()
-            every { adopsjonService.hentAlleAdopsjonerForBehandling(BehandlingId(avsluttetBehandling.id)) } returns emptyList()
+            every { adopsjonService.hentAlleAdopsjonerForBehandling(avsluttetBehandling.id) } returns emptyList()
 
             val resultat = vedtaksperiodeService.hentUtvidetVedtaksperiodeMedBegrunnelserDto(avsluttetBehandling.id)
 

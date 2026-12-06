@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.felles.domene
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.common.entitet.BaseEntitet
 
 // Felles entitet klasse for alle EØS skjemaer.
@@ -12,7 +11,7 @@ abstract class EøsSkjemaEntitet<T : EøsSkjemaEntitet<T>> :
     abstract var behandlingId: Long
 }
 
-fun <T : EøsSkjemaEntitet<T>> List<T>.medBehandlingId(behandlingId: BehandlingId): List<T> {
-    this.forEach { it.behandlingId = behandlingId.id }
+fun <T : EøsSkjemaEntitet<T>> List<T>.medBehandlingId(behandlingId: Long): List<T> {
+    this.forEach { it.behandlingId = behandlingId }
     return this
 }

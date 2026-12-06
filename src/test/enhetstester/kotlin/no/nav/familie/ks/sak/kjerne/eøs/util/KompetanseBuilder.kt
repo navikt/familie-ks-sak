@@ -1,6 +1,5 @@
 package no.nav.familie.ks.sak.kjerne.eøs.util
 
-import no.nav.familie.ks.sak.common.BehandlingId
 import no.nav.familie.ks.sak.kjerne.eøs.kompetanse.domene.Kompetanse
 import no.nav.familie.ks.sak.kjerne.eøs.kompetanse.domene.KompetanseResultat
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.Person
@@ -10,7 +9,7 @@ val tomKompetanse = Kompetanse(null, null, emptySet())
 
 class KompetanseBuilder(
     startMåned: YearMonth,
-    behandlingId: BehandlingId = BehandlingId(1L),
+    behandlingId: Long = 1L,
 ) : SkjemaBuilder<Kompetanse, KompetanseBuilder>(startMåned, behandlingId) {
     fun medKompetanse(
         k: String,
