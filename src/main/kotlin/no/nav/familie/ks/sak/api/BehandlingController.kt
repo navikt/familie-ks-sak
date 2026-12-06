@@ -9,6 +9,7 @@ import no.nav.familie.ks.sak.api.dto.HenleggBehandlingDto
 import no.nav.familie.ks.sak.api.dto.LeggTilBarnDto
 import no.nav.familie.ks.sak.api.dto.MinimalBehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.OpprettBehandlingDto
+import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.common.exception.FunksjonellFeil
 import no.nav.familie.ks.sak.config.BehandlerRolle
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
@@ -196,6 +197,20 @@ class BehandlingController(
             aktørerMedUgyldigEtterbetalingsperiode.map { it.aktivFødselsnummer() }
 
         return ResponseEntity.ok(Ressurs.success(personerMedUgyldigEtterbetalingsperiode))
+    }
+
+    @GetMapping(path = ["/{behandlingId}/utbetalingsperioder"])
+    fun hentUtbetalingsperioder(
+        @PathVariable behandlingId: Long,
+    ): ResponseEntity<Ressurs<List<UtbetalingsperiodeResponsDto>>> {
+        tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(
+            behandlingId = behandlingId,
+            event = AuditLoggerEvent.ACCESS,
+            minimumBehandlerRolle = BehandlerRolle.VEILEDER,
+            handling = "hent utbetalingsperioder",
+        )
+
+        return ResponseEntity.ok(Ressurs.success(behandlingService.hentUtbetalingsperioder(behandlingId = behandlingId)))
     }
 
     @PostMapping(path = ["/{behandlingId}/legg-til-barn"])

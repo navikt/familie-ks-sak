@@ -3,6 +3,7 @@ package no.nav.familie.ks.sak.kjerne.behandling
 import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.EndreBehandlendeEnhetDto
 import no.nav.familie.ks.sak.api.dto.MinimalBehandlingResponsDto
+import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.api.dto.tilManglendeSvalbardmerkingDto
 import no.nav.familie.ks.sak.api.dto.tilUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.api.dto.tilUtvidetVedtaksperiodeMedBegrunnelserDto
@@ -145,14 +146,6 @@ class BehandlingService(
             }
                 ?: emptyList()
 
-        val andelTilkjentYtelseMedEndreteUtbetalinger =
-            andelerTilkjentYtelseOgEndreteUtbetalingerService
-                .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId)
-
-        val utbetalingsperioder =
-            personopplysningGrunnlag?.let { andelTilkjentYtelseMedEndreteUtbetalinger.tilUtbetalingsperiodeResponsDto(personopplysningGrunnlag = it, adopsjonerIBehandling = adopsjonerIBehandling) }
-                ?: emptyList()
-
         val endreteUtbetalingerMedAndeler =
             andelerTilkjentYtelseOgEndreteUtbetalingerService
                 .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandlingId)
@@ -179,7 +172,6 @@ class BehandlingService(
             personer = personResponser,
             personResultater = personResultater,
             personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
-            utbetalingsperioder = utbetalingsperioder,
             endretUtbetalingAndeler = endreteUtbetalingerMedAndeler,
             overgangsordningAndeler = overgangsordningAndeler,
             endringstidspunkt = endringstidspunkt,
@@ -189,6 +181,17 @@ class BehandlingService(
             valutakurser = valutakurser,
             manglendeSvalbardmerking = manglendeSvalbardmerking,
         )
+    }
+
+    fun hentUtbetalingsperioder(behandlingId: Long): List<UtbetalingsperiodeResponsDto> {
+        val personopplysningGrunnlag = personopplysningGrunnlagService.finnAktivPersonopplysningGrunnlag(behandlingId) ?: return emptyList()
+
+        return andelerTilkjentYtelseOgEndreteUtbetalingerService
+            .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId)
+            .tilUtbetalingsperiodeResponsDto(
+                personopplysningGrunnlag = personopplysningGrunnlag,
+                adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = BehandlingId(behandlingId)),
+            )
     }
 
     @Transactional
