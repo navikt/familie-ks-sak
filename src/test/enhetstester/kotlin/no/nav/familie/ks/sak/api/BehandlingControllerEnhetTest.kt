@@ -9,9 +9,9 @@ import no.nav.familie.ks.sak.api.dto.BehandlingPåVentDto
 import no.nav.familie.ks.sak.api.dto.HenleggBehandlingDto
 import no.nav.familie.ks.sak.api.dto.HenleggÅrsak
 import no.nav.familie.ks.sak.api.dto.LeggTilBarnDto
-import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.common.exception.RolleTilgangskontrollFeil
 import no.nav.familie.ks.sak.config.BehandlerRolle
+import no.nav.familie.ks.sak.data.lagUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.data.randomFnr
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.kjerne.behandling.LeggTilBarnService
@@ -166,16 +166,7 @@ class BehandlingControllerEnhetTest {
         @Test
         fun `skal returnere utbetalingsperiodene på behandlingen`() {
             // Arrange
-            val utbetalingsperioder =
-                listOf(
-                    UtbetalingsperiodeResponsDto(
-                        periodeFom = LocalDate.of(2025, 2, 1),
-                        periodeTom = LocalDate.of(2025, 8, 31),
-                        antallBarn = 1,
-                        utbetaltPerMnd = 7500,
-                        utbetalingsperiodeDetaljer = emptyList(),
-                    ),
-                )
+            val utbetalingsperioder = listOf(lagUtbetalingsperiodeResponsDto())
             every { behandlingService.hentUtbetalingsperioder(behandlingId) } returns utbetalingsperioder
 
             // Act

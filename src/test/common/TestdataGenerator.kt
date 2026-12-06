@@ -36,6 +36,7 @@ import no.nav.familie.ks.sak.api.dto.MinimalFagsakResponsDto
 import no.nav.familie.ks.sak.api.dto.RegistrerSøknadDto
 import no.nav.familie.ks.sak.api.dto.SøkerMedOpplysningerDto
 import no.nav.familie.ks.sak.api.dto.SøknadDto
+import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeDetaljDto
 import no.nav.familie.ks.sak.api.dto.UtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.barnehagelister.domene.Barnehagebarn
 import no.nav.familie.ks.sak.common.util.NullablePeriode
@@ -1122,6 +1123,20 @@ fun lagUtbetalingsperiodeDetalj(
         erPåvirketAvEndring = erPåvirketAvEndring,
         prosent = prosent,
     )
+
+fun lagUtbetalingsperiodeResponsDto(
+    periodeFom: LocalDate = LocalDate.now().minusYears(1),
+    periodeTom: LocalDate = LocalDate.now().plusYears(1),
+    antallBarn: Int = 1,
+    utbetaltPerMnd: Int = 7500,
+    utbetalingsperiodeDetaljer: List<UtbetalingsperiodeDetaljDto> = emptyList(),
+) = UtbetalingsperiodeResponsDto(
+    periodeFom = periodeFom,
+    periodeTom = periodeTom,
+    antallBarn = antallBarn,
+    utbetaltPerMnd = utbetaltPerMnd,
+    utbetalingsperiodeDetaljer = utbetalingsperiodeDetaljer,
+)
 
 fun lagDødsfall(
     person: Person,
