@@ -118,7 +118,7 @@ class JournalførManueltBrevTaskTest {
                     brev =
                         match { dokumenter ->
                             dokumenter.size == 1 &&
-                                dokumenter[0].dokument == brev &&
+                                dokumenter[0].dokument.contentEquals(brev) &&
                                 dokumenter[0].filtype == Filtype.PDFA &&
                                 dokumenter[0].dokumenttype == Dokumenttype.KONTANTSTØTTE_ENDRING_AV_FRAMTIDIG_OPPHØR
                         },
@@ -216,7 +216,7 @@ class JournalførManueltBrevTaskTest {
                     brev =
                         match { dokumenter ->
                             dokumenter.size == 1 &&
-                                dokumenter[0].dokument == brev &&
+                                dokumenter[0].dokument.contentEquals(brev) &&
                                 dokumenter[0].filtype == Filtype.PDFA &&
                                 dokumenter[0].dokumenttype == Dokumenttype.KONTANTSTØTTE_INNHENTE_OPPLYSNINGER
                         },
@@ -302,7 +302,7 @@ class JournalførManueltBrevTaskTest {
                     brev =
                         match { dokumenter ->
                             dokumenter.size == 1 &&
-                                dokumenter[0].dokument == brev &&
+                                dokumenter[0].dokument.contentEquals(brev) &&
                                 dokumenter[0].filtype == Filtype.PDFA &&
                                 dokumenter[0].dokumenttype == Dokumenttype.KONTANTSTØTTE_ENDRING_AV_FRAMTIDIG_OPPHØR
                         },
