@@ -8,7 +8,6 @@ import no.nav.familie.ks.sak.integrasjon.familieintegrasjon.IntegrasjonKlient
 import no.nav.familie.ks.sak.integrasjon.pdl.PersonopplysningerService
 import no.nav.familie.ks.sak.integrasjon.pdl.domene.filtrerUtKunNorskeBostedsadresser
 import no.nav.familie.ks.sak.kjerne.personident.Aktør
-import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.Kjønn
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.Målform
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.Person
 import no.nav.familie.ks.sak.kjerne.personopplysninggrunnlag.domene.PersonType
@@ -58,7 +57,7 @@ class PersonService(
             fødselsdato = personinfo.fødselsdato,
             aktør = aktør,
             navn = personinfo.navn ?: "",
-            kjønn = personinfo.kjønn?.let { Kjønn.valueOf(it.name) } ?: Kjønn.UKJENT,
+            kjønn = personinfo.kjønn,
             målform = målform,
         ).also { person ->
             person.opphold = personinfo.opphold?.map { GrOpphold.fraOpphold(it, person) }?.toMutableList()

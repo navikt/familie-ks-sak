@@ -74,7 +74,7 @@ class NasjonalBarnehageRegisterKlientTest {
                 .first()
                 .relasjonstype.navn,
         ).isEqualTo("Administrativ struktur")
-        assertThat(enhet.foreldreRelasjoner!!.map { it.enhet.organisasjonsnummer }).containsExactlyInAnyOrder("970145311", "982791502")
+        assertThat(enhet.foreldreRelasjoner.map { it.enhet.organisasjonsnummer }).containsExactlyInAnyOrder("970145311", "982791502")
     }
 
     @Test

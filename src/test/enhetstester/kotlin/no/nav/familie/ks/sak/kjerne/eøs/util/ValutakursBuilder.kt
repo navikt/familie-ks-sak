@@ -24,7 +24,7 @@ class ValutakursBuilder(
 
             it?.isDigit() ?: false -> {
                 Valutakurs.NULL.copy(
-                    kurs = it?.digitToInt()?.toBigDecimal(),
+                    kurs = it.digitToInt().toBigDecimal(),
                     valutakode = valutakode,
                     valutakursdato = null,
                 )

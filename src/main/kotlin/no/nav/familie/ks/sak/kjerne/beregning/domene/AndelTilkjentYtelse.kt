@@ -156,7 +156,7 @@ fun List<AndelTilkjentYtelse>.slåSammenBack2BackAndelsperioderMedSammeBeløp():
         val sisteElement = acc.lastOrNull()
 
         if (sisteElement?.stønadTom == andelTilkjentYtelse.stønadFom.plusMonths(1) &&
-            sisteElement?.aktør == andelTilkjentYtelse.aktør &&
+            sisteElement.aktør == andelTilkjentYtelse.aktør &&
             sisteElement.kalkulertUtbetalingsbeløp == andelTilkjentYtelse.kalkulertUtbetalingsbeløp &&
             sisteElement.type == andelTilkjentYtelse.type
         ) {
