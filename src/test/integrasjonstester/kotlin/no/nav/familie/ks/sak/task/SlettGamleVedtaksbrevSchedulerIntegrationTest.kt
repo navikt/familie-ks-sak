@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 
 @Transactional
 class SlettGamleVedtaksbrevSchedulerIntegrationTest(
-    @Autowired private val vedtakRepository: VedtakRepository,
+    @param:Autowired private val vedtakRepository: VedtakRepository,
 ) : OppslagSpringRunnerTest() {
     private val featureToggleService = mockk<FeatureToggleService>()
     private val scheduler = SlettGamleVedtaksbrevScheduler(vedtakRepository, featureToggleService)

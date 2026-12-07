@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional
 
 @Service
 class RefusjonEøsService(
-    @Autowired
+    @param:Autowired
     private val refusjonEøsRepository: RefusjonEøsRepository,
-    @Autowired
+    @param:Autowired
     private val loggService: LoggService,
 ) {
     private fun hentRefusjonEøs(

@@ -19,9 +19,9 @@ const val FAMILIE_BREV_TJENESTENAVN = "famile-brev"
 
 @Component
 class BrevKlient(
-    @Value("\${FAMILIE_BREV_API_URL}") private val familieBrevUri: String,
-    @Value("\${SANITY_DATASET}") private val sanityDataset: String,
-    @Qualifier("utenAuthRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_BREV_API_URL}") private val familieBrevUri: String,
+    @param:Value("\${SANITY_DATASET}") private val sanityDataset: String,
+    @param:Qualifier("utenAuthRestClient") private val restClient: RestClient,
 ) {
     fun genererBrev(
         målform: String,

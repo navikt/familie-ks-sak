@@ -19,7 +19,7 @@ data class EndretUtbetalingAndelRequestDto(
     val søknadstidspunkt: LocalDate,
     val begrunnelse: String,
     val erEksplisittAvslagPåSøknad: Boolean?,
-    @JsonDeserialize(using = IBegrunnelseDeserializer::class)
+    @param:JsonDeserialize(using = IBegrunnelseDeserializer::class)
     val vedtaksbegrunnelser: List<NasjonalEllerFellesBegrunnelse>,
 )
 

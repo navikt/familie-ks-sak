@@ -23,18 +23,18 @@ data class BisysResponsDto(
 )
 
 data class InfotrygdPeriode(
-    @Schema(implementation = String::class, example = "2022-12")
+    @param:Schema(implementation = String::class, example = "2022-12")
     val fomMåned: YearMonth,
-    @Schema(implementation = String::class, example = "2022-12")
+    @param:Schema(implementation = String::class, example = "2022-12")
     val tomMåned: YearMonth?,
     val beløp: Int,
     val barna: List<String>,
 )
 
 data class KsSakPeriode(
-    @Schema(implementation = String::class, example = "2022-12")
+    @param:Schema(implementation = String::class, example = "2022-12")
     val fomMåned: YearMonth,
-    @Schema(implementation = String::class, example = "2022-12")
+    @param:Schema(implementation = String::class, example = "2022-12")
     val tomMåned: YearMonth?,
     val barn: Barn,
 )

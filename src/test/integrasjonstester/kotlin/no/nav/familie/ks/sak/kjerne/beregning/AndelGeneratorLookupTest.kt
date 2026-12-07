@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.EnumSource
 import org.springframework.beans.factory.annotation.Autowired
 
 class AndelGeneratorLookupTest(
-    @Autowired private val andelGeneratorLookup: AndelGenerator.Lookup,
+    @param:Autowired private val andelGeneratorLookup: AndelGenerator.Lookup,
 ) : OppslagSpringRunnerTest() {
     @ParameterizedTest
     @EnumSource(value = Lovverk::class)

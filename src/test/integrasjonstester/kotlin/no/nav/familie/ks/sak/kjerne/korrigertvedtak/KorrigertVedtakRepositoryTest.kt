@@ -13,7 +13,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import java.time.LocalDate
 
 class KorrigertVedtakRepositoryTest(
-    @Autowired private val korrigertVedtakRepository: KorrigertVedtakRepository,
+    @param:Autowired private val korrigertVedtakRepository: KorrigertVedtakRepository,
 ) : OppslagSpringRunnerTest() {
     @BeforeEach
     fun beforeEach() {

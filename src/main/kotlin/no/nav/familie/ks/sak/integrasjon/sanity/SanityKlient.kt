@@ -16,8 +16,8 @@ import java.net.URLEncoder
 
 @Service
 class SanityKlient(
-    @Value("\${SANITY_BASE_URL}") private val sanityBaseUrl: String,
-    @Qualifier("utenAuthRestClient") private val restClient: RestClient,
+    @param:Value("\${SANITY_BASE_URL}") private val sanityBaseUrl: String,
+    @param:Qualifier("utenAuthRestClient") private val restClient: RestClient,
 ) {
     @Retryable(
         value = [Exception::class],

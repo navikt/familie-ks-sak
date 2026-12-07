@@ -22,10 +22,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class EksternKlageControllerTest(
-    @Autowired private val aktørRepository: AktørRepository,
-    @Autowired private val fagsakRepository: FagsakRepository,
-    @Autowired private val klageService: KlageService,
-    @Autowired private val opprettBehandlingService: OpprettBehandlingService,
+    @param:Autowired private val aktørRepository: AktørRepository,
+    @param:Autowired private val fagsakRepository: FagsakRepository,
+    @param:Autowired private val klageService: KlageService,
+    @param:Autowired private val opprettBehandlingService: OpprettBehandlingService,
 ) : OppslagSpringRunnerTest() {
     private val tilgangService = mockk<TilgangService>()
     private val eksternKlageController =

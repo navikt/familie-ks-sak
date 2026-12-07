@@ -16,9 +16,9 @@ import java.util.UUID
 
 @Service
 class AvstemmingKlient(
-    @Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
+    @param:Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
     private val familieOppdragBackendUri: String,
-    @Qualifier("avstemmingRestClient") private val restClient: RestClient,
+    @param:Qualifier("avstemmingRestClient") private val restClient: RestClient,
 ) {
     fun sendGrensesnittavstemmingTilOppdrag(
         fom: LocalDateTime,

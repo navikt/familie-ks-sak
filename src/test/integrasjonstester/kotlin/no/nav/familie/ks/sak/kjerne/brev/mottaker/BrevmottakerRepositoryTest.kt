@@ -14,8 +14,8 @@ import org.springframework.jdbc.core.JdbcTemplate
 import java.time.LocalDateTime
 
 class BrevmottakerRepositoryTest(
-    @Autowired private val brevmottakerRepository: BrevmottakerRepository,
-    @Autowired private val jdbcTemplate: JdbcTemplate,
+    @param:Autowired private val brevmottakerRepository: BrevmottakerRepository,
+    @param:Autowired private val jdbcTemplate: JdbcTemplate,
 ) : OppslagSpringRunnerTest() {
     @BeforeEach
     fun beforeEach() {

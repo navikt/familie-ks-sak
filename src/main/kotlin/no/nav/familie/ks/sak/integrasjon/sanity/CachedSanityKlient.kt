@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component
 @Component
 class CachedSanityKlient(
     private val sanityKlient: SanityKlient,
-    @Value("\${SANITY_DATASET}") private val sanityDatasett: String,
+    @param:Value("\${SANITY_DATASET}") private val sanityDatasett: String,
 ) {
     @Cacheable("sanityBegrunnelser", cacheManager = "shortCache")
     fun hentSanityBegrunnelserCached(): List<SanityBegrunnelse> = sanityKlient.hentBegrunnelser(datasett = sanityDatasett)

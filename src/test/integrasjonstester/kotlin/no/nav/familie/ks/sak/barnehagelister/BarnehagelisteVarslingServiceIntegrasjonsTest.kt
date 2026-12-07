@@ -15,7 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.test.context.jdbc.Sql
 
 class BarnehagelisteVarslingServiceIntegrasjonsTest(
-    @Autowired private val barnehagebarnRepository: BarnehagebarnRepository,
+    @param:Autowired private val barnehagebarnRepository: BarnehagebarnRepository,
 ) : OppslagSpringRunnerTest() {
     private val barnehageBarnService =
         BarnehagebarnService(
