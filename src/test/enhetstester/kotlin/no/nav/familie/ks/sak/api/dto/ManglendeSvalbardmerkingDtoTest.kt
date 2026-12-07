@@ -151,7 +151,7 @@ class ManglendeSvalbardmerkingDtoTest {
         }
 
         @Test
-        fun `skal returnere tom liste dersom alle perioder for alle personer med oppholdsadresse på Svalbard har blitt markert med "Bosatt på Svalbard"`() {
+        fun `skal returnere tom liste dersom alle perioder for alle personer med oppholdsadresse på Svalbard har blitt markert med 'Bosatt på Svalbard'`() {
             // Arrange
             val bosattPåSvalbardPeriode = DatoIntervallEntitet(fom = LocalDate.of(2025, 9, 1), tom = null)
 
