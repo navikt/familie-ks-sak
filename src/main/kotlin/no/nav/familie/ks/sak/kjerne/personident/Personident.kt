@@ -19,7 +19,7 @@ data class Personident(
     @Column(name = "foedselsnummer", nullable = false)
     // Lovlige typer er fnr, dnr eller npid
     // Validator kommer til å først virke i Spring 3.0 grunnet at hibernate har tatt i bruk Jakarta.
-    @Pattern(regexp = VALID_FØDSELSNUMMER)
+    @field:Pattern(regexp = VALID_FØDSELSNUMMER)
     val fødselsnummer: String,
     @JsonIgnore
     @ManyToOne(optional = false)
