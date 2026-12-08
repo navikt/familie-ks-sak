@@ -22,7 +22,7 @@ interface KafkaProducer {
 @Profile("!integrasjonstest & !dev-postgres-preprod & !postgres")
 class HentFagsystemsbehandlingResponsKafkaProducer(
     private val kafkaTemplate: KafkaTemplate<String, String>,
-    @Value("\${TILBAKEKREVING_RESPONSE_TOPIC}")
+    @param:Value("\${TILBAKEKREVING_RESPONSE_TOPIC}")
     val tilbakekrevingResponseTopic: String,
 ) : KafkaProducer {
     override fun sendFagsystemsbehandlingRespons(

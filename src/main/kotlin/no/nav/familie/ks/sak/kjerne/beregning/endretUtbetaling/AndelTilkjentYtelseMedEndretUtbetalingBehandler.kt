@@ -89,13 +89,13 @@ object AndelTilkjentYtelseMedEndretUtbetalingBehandler {
                     val nyttBeløp =
                         if (andelSkalOverstyresAvEndretUtbetaling) {
                             andelTilkjentYtelse.sats.avrundetHeltallAvProsent(
-                                endretUtbetalingAndel!!.prosent!!,
+                                endretUtbetalingAndel.prosent!!,
                             )
                         } else {
                             andelTilkjentYtelse.kalkulertUtbetalingsbeløp
                         }
                     val prosent =
-                        if (andelSkalOverstyresAvEndretUtbetaling) endretUtbetalingAndel!!.prosent!! else andelTilkjentYtelse.prosent
+                        if (andelSkalOverstyresAvEndretUtbetaling) endretUtbetalingAndel.prosent!! else andelTilkjentYtelse.prosent
 
                     AndelMedEndretUtbetalingForTidslinje(
                         aktør = andelTilkjentYtelse.aktør,

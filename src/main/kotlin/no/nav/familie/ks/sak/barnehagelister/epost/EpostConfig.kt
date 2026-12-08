@@ -8,9 +8,9 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 class EpostConfig(
-    @Value("\${AZURE_APP_CLIENT_ID}") private val clientId: String,
-    @Value("\${AZURE_APP_CLIENT_SECRET}") private val clientSecret: String,
-    @Value("\${AZURE_APP_TENANT_ID}") private val tenantId: String,
+    @param:Value("\${AZURE_APP_CLIENT_ID}") private val clientId: String,
+    @param:Value("\${AZURE_APP_CLIENT_SECRET}") private val clientSecret: String,
+    @param:Value("\${AZURE_APP_TENANT_ID}") private val tenantId: String,
 ) {
     private val scope = "https://graph.microsoft.com/.default"
 

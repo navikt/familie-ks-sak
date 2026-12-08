@@ -468,9 +468,6 @@ class StepDefinition {
         assertThat(faktiskeBrevperioder)
             .usingRecursiveComparison()
             .ignoringFields("begrunnelser")
-            .ignoringFields("antallBarnMedNullutbetaling")
-            .ignoringFields("antallBarnMedUtbetaling")
-            .ignoringFields("fodselsdagerBarnMedUtbetaling")
             .isEqualTo(forvendtedeBrevperioder)
     }
 

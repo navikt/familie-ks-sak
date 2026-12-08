@@ -97,10 +97,6 @@ class BrevPeriodeContextTest {
         Assertions.assertEquals(listOf("1"), brevPeriodeDto?.antallBarn)
         Assertions.assertEquals(listOf(barnFødselsdato.tilKortString()), brevPeriodeDto?.barnasFodselsdager)
         Assertions.assertEquals(listOf(BrevPeriodeType.INNVILGELSE.apiNavn), brevPeriodeDto?.type)
-        Assertions.assertEquals(listOf("1"), brevPeriodeDto?.antallBarnMedUtbetaling)
-        Assertions.assertEquals(listOf("0"), brevPeriodeDto?.antallBarnMedNullutbetaling)
-        Assertions.assertEquals(listOf(barnFødselsdato.tilKortString()), brevPeriodeDto?.fodselsdagerBarnMedUtbetaling)
-        Assertions.assertEquals(listOf(""), brevPeriodeDto?.fodselsdagerBarnMedNullutbetaling)
 
         Assertions.assertEquals(
             NasjonalOgFellesBegrunnelseDataDto(

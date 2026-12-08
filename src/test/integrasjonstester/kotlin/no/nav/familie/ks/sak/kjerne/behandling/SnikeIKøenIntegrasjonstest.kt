@@ -40,15 +40,15 @@ import org.springframework.data.domain.Pageable
 import java.time.LocalDate
 
 class SnikeIKøenIntegrasjonstest(
-    @Autowired private val fagsakService: FagsakService,
-    @Autowired private val behandlingRepository: BehandlingRepository,
-    @Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
-    @Autowired private val behandlingService: BehandlingService,
-    @Autowired private val databaseCleanupService: DatabaseCleanupService,
-    @Autowired private val snikeIKøenService: SnikeIKøenService,
-    @Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
-    @Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
-    @Autowired private val aktørRepository: AktørRepository,
+    @param:Autowired private val fagsakService: FagsakService,
+    @param:Autowired private val behandlingRepository: BehandlingRepository,
+    @param:Autowired private val tilkjentYtelseRepository: TilkjentYtelseRepository,
+    @param:Autowired private val behandlingService: BehandlingService,
+    @param:Autowired private val databaseCleanupService: DatabaseCleanupService,
+    @param:Autowired private val snikeIKøenService: SnikeIKøenService,
+    @param:Autowired private val vedtaksperiodeHentOgPersisterService: VedtaksperiodeHentOgPersisterService,
+    @param:Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
+    @param:Autowired private val aktørRepository: AktørRepository,
 ) : OppslagSpringRunnerTest() {
     private var skalVenteLitt = false // for å unngå at behandlingen opprettes med samme tidspunkt
 

@@ -15,8 +15,8 @@ import java.time.YearMonth
 
 @Component
 class InfotrygdReplikaKlient(
-    @Value("\${FAMILIE_KS_INFOTRYGD_API_URL}") private val familieKsInfotrygdUri: URI,
-    @Qualifier("infotrygdRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_KS_INFOTRYGD_API_URL}") private val familieKsInfotrygdUri: URI,
+    @param:Qualifier("infotrygdRestClient") private val restClient: RestClient,
 ) {
     fun hentKontantstøttePerioderFraInfotrygd(identer: List<String>): InnsynResponse {
         val requestURI =

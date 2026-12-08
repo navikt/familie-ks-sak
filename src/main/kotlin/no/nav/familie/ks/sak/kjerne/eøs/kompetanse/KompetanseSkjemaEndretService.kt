@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service
 // Brukte @Lazy annotering for å unngå sirkular avhengighet
 @Service
 class KompetanseSkjemaEndretService(
-    @Lazy private val tilbakestillBehandlingService: TilbakestillBehandlingService,
+    @param:Lazy private val tilbakestillBehandlingService: TilbakestillBehandlingService,
 ) : EøsSkjemaEndringAbonnent<Kompetanse> {
     override fun skjemaerEndret(
         behandlingId: Long,

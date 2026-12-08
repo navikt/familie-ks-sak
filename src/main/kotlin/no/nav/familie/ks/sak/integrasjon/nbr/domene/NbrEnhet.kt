@@ -5,13 +5,13 @@ import com.fasterxml.jackson.annotation.JsonProperty
 private const val RELASJONSTYPE_ADMINISTRATIV_STRUKTUR = "10"
 
 data class NbrEnhet(
-    @JsonProperty("Organisasjonsnummer")
+    @param:JsonProperty("Organisasjonsnummer")
     val organisasjonsnummer: String,
-    @JsonProperty("Navn")
+    @param:JsonProperty("Navn")
     val navn: String,
-    @JsonProperty("ErAktiv")
+    @param:JsonProperty("ErAktiv")
     val erAktiv: Boolean,
-    @JsonProperty("ForeldreRelasjoner")
+    @param:JsonProperty("ForeldreRelasjoner")
     val foreldreRelasjoner: List<NbrRelasjon>? = null,
 )
 
@@ -31,22 +31,22 @@ fun NbrEnhet.finnBydelOrganisasjonsnummer(): String? =
         ?.organisasjonsnummer
 
 data class NbrRelasjon(
-    @JsonProperty("Enhet")
+    @param:JsonProperty("Enhet")
     val enhet: NbrRelatertEnhet,
-    @JsonProperty("Relasjonstype")
+    @param:JsonProperty("Relasjonstype")
     val relasjonstype: NbrRelasjonstype,
 )
 
 data class NbrRelatertEnhet(
-    @JsonProperty("Organisasjonsnummer")
+    @param:JsonProperty("Organisasjonsnummer")
     val organisasjonsnummer: String,
-    @JsonProperty("Navn")
+    @param:JsonProperty("Navn")
     val navn: String,
 )
 
 data class NbrRelasjonstype(
-    @JsonProperty("Id")
+    @param:JsonProperty("Id")
     val id: String,
-    @JsonProperty("Navn")
+    @param:JsonProperty("Navn")
     val navn: String,
 )

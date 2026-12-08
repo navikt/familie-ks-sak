@@ -12,7 +12,7 @@ import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 
 class ArbeidsfordelingPåBehandlingRepositoryTest(
-    @Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
+    @param:Autowired private val arbeidsfordelingPåBehandlingRepository: ArbeidsfordelingPåBehandlingRepository,
 ) : OppslagSpringRunnerTest() {
     @Nested
     inner class HentArbeidsfordelingPåBehandlingTest {

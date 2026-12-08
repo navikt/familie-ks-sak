@@ -49,7 +49,7 @@ interface PersonInfoBase {
 data class PersonInfo(
     override val fødselsdato: LocalDate,
     override val navn: String? = null,
-    @JsonDeserialize(using = KjoennDeserializer::class)
+    @param:JsonDeserialize(using = KjoennDeserializer::class)
     override val kjønn: Kjønn = Kjønn.UKJENT,
     // Observer at ForelderBarnRelasjon og ForelderBarnRelasjonMaskert ikke er en PDL-objekt.
     override val forelderBarnRelasjoner: Set<ForelderBarnRelasjonInfo> = emptySet(),

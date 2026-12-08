@@ -15,8 +15,8 @@ import java.time.LocalDate
 import java.time.Month
 
 class RefusjonEøsServiceTest(
-    @Autowired val refusjonEøsService: RefusjonEøsService,
-    @Autowired val behandlingService: BehandlingService,
+    @param:Autowired val refusjonEøsService: RefusjonEøsService,
+    @param:Autowired val behandlingService: BehandlingService,
 ) : OppslagSpringRunnerTest() {
     @BeforeEach
     fun beforeEach() {

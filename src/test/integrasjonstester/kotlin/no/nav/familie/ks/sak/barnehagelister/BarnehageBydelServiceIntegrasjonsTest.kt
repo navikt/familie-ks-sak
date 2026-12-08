@@ -17,10 +17,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.data.repository.findByIdOrNull
 
 class BarnehageBydelServiceIntegrasjonsTest(
-    @Autowired private val barnehagebarnRepository: BarnehagebarnRepository,
-    @Autowired private val barnehageBydelRepository: BarnehageBydelRepository,
-    @Autowired private val barnehageBydelService: BarnehageBydelService,
-    @Autowired private val fakeNasjonalBarnehageRegisterKlient: FakeNasjonalBarnehageRegisterKlient,
+    @param:Autowired private val barnehagebarnRepository: BarnehagebarnRepository,
+    @param:Autowired private val barnehageBydelRepository: BarnehageBydelRepository,
+    @param:Autowired private val barnehageBydelService: BarnehageBydelService,
+    @param:Autowired private val fakeNasjonalBarnehageRegisterKlient: FakeNasjonalBarnehageRegisterKlient,
 ) : OppslagSpringRunnerTest() {
     @BeforeEach
     fun setup() {

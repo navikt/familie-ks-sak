@@ -19,9 +19,9 @@ import java.net.URI
 // Går mot familie-oppdrag-backend som kjører i GCP.
 @Service
 class OppdragBackendKlient(
-    @Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
+    @param:Value("\${FAMILIE_OPPDRAG_BACKEND_API_URL}")
     private val familieOppdragBackendUri: String,
-    @Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
+    @param:Qualifier("oppdragBackendRestClient") private val restClient: RestClient,
 ) {
     fun iverksettOppdrag(utbetalingsoppdrag: Utbetalingsoppdrag): String {
         val uri = URI.create("$familieOppdragBackendUri/oppdrag")

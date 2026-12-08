@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 class BarnehagebarnServiceIntegrasjonsTest(
-    @Autowired private val barnehagebarnService: BarnehagebarnService,
+    @param:Autowired private val barnehagebarnService: BarnehagebarnService,
 ) : OppslagSpringRunnerTest() {
     val barnehagebarn =
         Barnehagebarn(

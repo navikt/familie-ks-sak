@@ -12,7 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import java.time.LocalDate
 
 class AdopsjonRepositoryTest(
-    @Autowired private val adopsjonRepository: AdopsjonRepository,
+    @param:Autowired private val adopsjonRepository: AdopsjonRepository,
 ) : OppslagSpringRunnerTest() {
     @BeforeEach
     fun beforeEach() {

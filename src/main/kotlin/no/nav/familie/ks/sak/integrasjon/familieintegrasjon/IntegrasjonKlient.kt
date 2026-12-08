@@ -53,8 +53,8 @@ import java.net.URI
 
 @Component
 class IntegrasjonKlient(
-    @Value("\${FAMILIE_INTEGRASJONER_API_URL}") private val integrasjonUri: URI,
-    @Qualifier("integrasjonerRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_INTEGRASJONER_API_URL}") private val integrasjonUri: URI,
+    @param:Qualifier("integrasjonerRestClient") private val restClient: RestClient,
 ) {
     fun ferdigstillOppgave(oppgaveId: Long) {
         val uri = URI.create("$integrasjonUri/oppgave/$oppgaveId/ferdigstill")

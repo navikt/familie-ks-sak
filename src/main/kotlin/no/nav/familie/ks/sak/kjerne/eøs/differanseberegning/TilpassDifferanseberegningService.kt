@@ -42,7 +42,7 @@ class TilpassDifferanseberegningEtterUtenlandskPeriodebeløpService(
     @Transactional
     override fun skjemaerEndret(
         behandlingId: Long,
-        utenlandskePeriodebeløp: List<UtenlandskPeriodebeløp>,
+        endretTil: List<UtenlandskPeriodebeløp>,
     ) {
         val tilkjentYtelse = tilkjentYtelseRepository.hentOptionalTilkjentYtelseForBehandling(behandlingId) ?: return
         val valutakurser = valutakursRepository.findByBehandlingId(behandlingId)
@@ -50,7 +50,7 @@ class TilpassDifferanseberegningEtterUtenlandskPeriodebeløpService(
         val oppdaterteAndeler =
             beregnDifferanse(
                 tilkjentYtelse.andelerTilkjentYtelse.toList(),
-                utenlandskePeriodebeløp,
+                endretTil,
                 valutakurser,
             )
 
@@ -66,7 +66,7 @@ class TilpassDifferanseberegningEtterValutakursService(
     @Transactional
     override fun skjemaerEndret(
         behandlingId: Long,
-        valutakurser: List<Valutakurs>,
+        endretTil: List<Valutakurs>,
     ) {
         val tilkjentYtelse = tilkjentYtelseRepository.hentOptionalTilkjentYtelseForBehandling(behandlingId) ?: return
         val utenlandskePeriodebeløp = utenlandskPeriodebeløpRepository.findByBehandlingId(behandlingId)
@@ -75,7 +75,7 @@ class TilpassDifferanseberegningEtterValutakursService(
             beregnDifferanse(
                 tilkjentYtelse.andelerTilkjentYtelse.toList(),
                 utenlandskePeriodebeløp,
-                valutakurser,
+                endretTil,
             )
 
         tilkjentYtelseRepository.oppdaterTilkjentYtelse(tilkjentYtelse, oppdaterteAndeler)

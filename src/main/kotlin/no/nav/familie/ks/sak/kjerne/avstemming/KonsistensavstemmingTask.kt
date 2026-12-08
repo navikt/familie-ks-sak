@@ -57,8 +57,7 @@ class KonsistensavstemmingTask(
                 Pageable.ofSize(ANTALL_BEHANDLINGER),
             )
         for (sideNummer in 1..relevanteBehandlingSider.totalPages) {
-            relevanteBehandlingSider.content.chunked(500).forEach { behandlingChunk ->
-                val behandlingIder = behandlingChunk.map { it.toLong() }
+            relevanteBehandlingSider.content.chunked(500).forEach { behandlingIder ->
                 val perioderForBehandling =
                     avstemmingService.hentDataForKonsistensavstemming(avstemmingstidspunkt, behandlingIder)
                 // Send konsistensavstemming data til oppdrag

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 
 class SammensattKontrollsakRepositoryTest(
-    @Autowired private val sammensattKontrollsakRepository: SammensattKontrollsakRepository,
+    @param:Autowired private val sammensattKontrollsakRepository: SammensattKontrollsakRepository,
 ) : OppslagSpringRunnerTest() {
     @Test
     fun `skal finne sammensatt kontrollsak for behandling`() {

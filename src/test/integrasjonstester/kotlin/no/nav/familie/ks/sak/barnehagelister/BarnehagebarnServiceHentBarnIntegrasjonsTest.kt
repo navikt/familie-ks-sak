@@ -10,7 +10,7 @@ import org.springframework.test.context.jdbc.Sql
 import java.time.LocalDate
 
 class BarnehagebarnServiceHentBarnIntegrasjonsTest(
-    @Autowired private val barnehagebarnService: BarnehagebarnService,
+    @param:Autowired private val barnehagebarnService: BarnehagebarnService,
 ) : OppslagSpringRunnerTest() {
     @Test
     @Sql(

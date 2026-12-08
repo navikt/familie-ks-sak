@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component
 
 @Component
 class RelatertBehandlingUtleder(
-    @Lazy private val behandlingService: BehandlingService,
+    @param:Lazy private val behandlingService: BehandlingService,
     private val eksternBehandlingRelasjonService: EksternBehandlingRelasjonService,
 ) {
     private val logger: Logger = LoggerFactory.getLogger(RelatertBehandlingUtleder::class.java)

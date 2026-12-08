@@ -12,14 +12,6 @@ data class BrevPeriodeDto(
     val barnasFodselsdager: Flettefelt,
     val begrunnelser: List<BegrunnelseDto>,
     val type: Flettefelt,
-    @Deprecated("Dette har vi fjernet i ba. Tror vi kan fjerne det i ks også")
-    val antallBarnMedUtbetaling: Flettefelt,
-    @Deprecated("Dette har vi fjernet i ba. Tror vi kan fjerne det i ks også")
-    val antallBarnMedNullutbetaling: Flettefelt,
-    @Deprecated("Dette har vi fjernet i ba. Tror vi kan fjerne det i ks også")
-    val fodselsdagerBarnMedUtbetaling: Flettefelt,
-    @Deprecated("Dette har vi fjernet i ba. Tror vi kan fjerne det i ks også")
-    val fodselsdagerBarnMedNullutbetaling: Flettefelt,
 ) {
     constructor(
         fom: String,
@@ -29,20 +21,12 @@ data class BrevPeriodeDto(
         brevPeriodeType: BrevPeriodeType,
         antallBarn: String,
         barnasFodselsdager: String,
-        antallBarnMedUtbetaling: String = "",
-        antallBarnMedNullutbetaling: String = "",
-        fodselsdagerBarnMedUtbetaling: String = "",
-        fodselsdagerBarnMedNullutbetaling: String = "",
     ) : this(
         fom = flettefelt(fom),
         tom = flettefelt(tom),
         belop = flettefelt(belop),
         antallBarn = flettefelt(antallBarn),
         barnasFodselsdager = flettefelt(barnasFodselsdager),
-        antallBarnMedUtbetaling = flettefelt(antallBarnMedUtbetaling),
-        antallBarnMedNullutbetaling = flettefelt(antallBarnMedNullutbetaling),
-        fodselsdagerBarnMedUtbetaling = flettefelt(fodselsdagerBarnMedUtbetaling),
-        fodselsdagerBarnMedNullutbetaling = flettefelt(fodselsdagerBarnMedNullutbetaling),
         begrunnelser = begrunnelser,
         type = flettefelt(brevPeriodeType.apiNavn),
     )

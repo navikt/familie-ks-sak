@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service
 
 @Service
 class TilbakestillBehandlingFraUtenlandskPeriodebeløpEndringService(
-    @Lazy private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingService,
+    @param:Lazy private val tilbakestillBehandlingTilBehandlingsresultatService: TilbakestillBehandlingService,
 ) : EøsSkjemaEndringAbonnent<UtenlandskPeriodebeløp> {
     override fun skjemaerEndret(
         behandlingId: Long,

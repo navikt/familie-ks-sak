@@ -40,7 +40,7 @@ import org.springframework.web.client.body
 @Service
 class PdlKlient(
     pdlConfig: PdlConfig,
-    @Qualifier("pdlRestClient") private val restClient: RestClient,
+    @param:Qualifier("pdlRestClient") private val restClient: RestClient,
 ) {
     private val pdlUri = pdlConfig.pdlUri
 

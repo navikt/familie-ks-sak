@@ -16,7 +16,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import java.util.UUID
 
 class EksternBehandlingRelasjonRepositoryTest(
-    @Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
+    @param:Autowired private val eksternBehandlingRelasjonRepository: EksternBehandlingRelasjonRepository,
 ) : OppslagSpringRunnerTest() {
     @Nested
     inner class SaveAll {

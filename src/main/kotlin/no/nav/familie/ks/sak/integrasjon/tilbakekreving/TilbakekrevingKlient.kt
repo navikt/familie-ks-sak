@@ -21,8 +21,8 @@ import java.net.URI
 
 @Service
 class TilbakekrevingKlient(
-    @Value("\${FAMILIE_TILBAKE_API_URL}") private val familieTilbakeUri: URI,
-    @Qualifier("tilbakekrevingRestClient") private val restClient: RestClient,
+    @param:Value("\${FAMILIE_TILBAKE_API_URL}") private val familieTilbakeUri: URI,
+    @param:Qualifier("tilbakekrevingRestClient") private val restClient: RestClient,
 ) {
     fun harÅpenTilbakekrevingsbehandling(fagsakId: Long): Boolean {
         val uri = URI.create("$familieTilbakeUri/fagsystem/${Fagsystem.KONT}/fagsak/$fagsakId/finnesApenBehandling/v1")

@@ -583,7 +583,7 @@ fun lagAndelerTilkjentYtelse(
 
 fun lagUregistrerteBarn(dataTable: DataTable) =
     dataTable.tilRader().map { rad ->
-        val ident = parseValgfriString(VedtaksperiodeMedBegrunnelserParser.DomenebegrepPersongrunnlag.IDENT, rad) ?: RandomStringUtils.randomAlphanumeric(10)
+        val ident = parseValgfriString(VedtaksperiodeMedBegrunnelserParser.DomenebegrepPersongrunnlag.IDENT, rad) ?: RandomStringUtils.secure().nextAlphanumeric(10)
         val fødselsDato = parseValgfriDato(VedtaksperiodeMedBegrunnelserParser.DomenebegrepPersongrunnlag.FØDSELSDATO, rad)
         val erInkludertISøknaden = parseValgfriBoolean(ER_INKLUDERT_I_SØKNADEN, rad) ?: false
         val erFolkeregistrert = parseValgfriBoolean(ER_FOLKEREGISTRERT, rad) ?: false

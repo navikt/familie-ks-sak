@@ -44,7 +44,7 @@ data class VilkårResultatDto(
     val erVurdert: Boolean = false,
     val erAutomatiskVurdert: Boolean = false,
     val erEksplisittAvslagPåSøknad: Boolean? = null,
-    @JsonDeserialize(using = IBegrunnelseDeserializer::class)
+    @param:JsonDeserialize(using = IBegrunnelseDeserializer::class)
     val avslagBegrunnelser: List<IBegrunnelse>? = emptyList(),
     val vurderesEtter: Regelverk? = null,
     val antallTimer: BigDecimal? = null,

@@ -173,6 +173,6 @@ private fun erAlleVilkårForPersonEntenOppfyltEllerIkkeAktuelt(
     vilkårResultater.any {
         val erOppfyltEllerIkkeAktuelt = it?.resultat == Resultat.OPPFYLT || it?.resultat == Resultat.IKKE_AKTUELT
 
-        erOppfyltEllerIkkeAktuelt && it?.vilkårType == vilkår
+        erOppfyltEllerIkkeAktuelt && it.vilkårType == vilkår
     }
 }

@@ -21,8 +21,8 @@ import org.springframework.web.util.UriComponentsBuilder
  */
 @Service
 class NasjonalBarnehageRegisterKlient(
-    @Value("\${NBR_URL}") private val nbrUrl: String,
-    @Qualifier("utenAuthRestClient") private val restClient: RestClient,
+    @param:Value("\${NBR_URL}") private val nbrUrl: String,
+    @param:Qualifier("utenAuthRestClient") private val restClient: RestClient,
 ) {
     /**
      * Returnerer enheten med foreldrerelasjoner, eller null hvis organisasjonsnummeret ikke finnes i NBR (404).
