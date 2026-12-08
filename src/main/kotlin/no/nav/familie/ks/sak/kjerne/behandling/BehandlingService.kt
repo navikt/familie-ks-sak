@@ -190,7 +190,7 @@ class BehandlingService(
             .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandlingId)
             .tilUtbetalingsperiodeResponsDto(
                 personopplysningGrunnlag = personopplysningGrunnlag,
-                adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = BehandlingId(behandlingId)),
+                adopsjonerIBehandling = adopsjonService.hentAlleAdopsjonerForBehandling(behandlingId = behandlingId),
             )
     }
 
