@@ -3,7 +3,7 @@ package no.nav.familie.ks.sak.api
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
-import no.nav.familie.ks.sak.data.lagUtbetalingsperiodeResponsDto
+import no.nav.familie.ks.sak.datagenerator.lagUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.sikkerhet.TilgangService
 import org.assertj.core.api.Assertions.assertThat
