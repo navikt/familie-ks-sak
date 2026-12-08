@@ -1,5 +1,6 @@
 package no.nav.familie.ks.sak.kjerne.brev.mottaker
 
+import no.nav.familie.ks.sak.api.dto.BrevmottakerDto
 import no.nav.familie.ks.sak.kjerne.logg.LoggService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -21,6 +22,14 @@ class BrevmottakerOppretter(
             behandlingId = brevmottaker.behandlingId,
             nyBrevmottaker = brevmottaker,
             ekstraBarnLagtTilIBrev = emptyList(),
+        )
+
+        BrevmottakerRegistreringValidering.validerFelter(BrevmottakerDto.fra(brevmottaker))
+        val eksisterendeMottakertyper =
+            brevmottakerRepository.finnBrevmottakerePåBehandling(brevmottaker.behandlingId).map { it.type }
+        BrevmottakerRegistreringValidering.validerMottakerkombinasjon(
+            mottakertyper = eksisterendeMottakertyper + brevmottaker.type,
+            tillatDødsbo = true,
         )
 
         loggService.opprettBrevmottakerLogg(

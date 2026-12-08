@@ -37,6 +37,7 @@ class BrevmottakerOppretterTest {
                 ekstraBarnLagtTilIBrev = emptyList(),
             )
         } just runs
+        every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns emptyList()
         every { loggService.opprettBrevmottakerLogg(brevmottaker, false) } just runs
         every { brevmottakerRepository.save(brevmottaker) } returns lagretBrevmottaker
 
@@ -57,7 +58,7 @@ class BrevmottakerOppretterTest {
     }
 
     @Test
-    fun `skal verken logge eller lagre brevmottaker når valideringen feiler`() {
+    fun `skal verken opprette historikk eller lagre når adressebeskyttelseskontrollen avviser mottakeren`() {
         // Arrange
         val brevmottaker = lagBrevmottakerDb()
 
@@ -72,5 +73,88 @@ class BrevmottakerOppretterTest {
 
         verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
         verify(exactly = 0) { brevmottakerRepository.save(any()) }
+    }
+
+    @Test
+    fun `skal avvise navn på 81 tegn uten historikk eller lagring`() {
+        // Arrange
+        val brevmottaker = lagBrevmottakerDb(navn = "N".repeat(81))
+        tillatAdressebeskyttelseskontroll()
+
+        // Act & Assert
+        assertThatThrownBy { brevmottakerOppretter.opprettBrevmottaker(brevmottaker) }
+            .isInstanceOf(FunksjonellFeil::class.java)
+            .hasMessageContaining("80 tegn")
+        verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
+        verify(exactly = 0) { brevmottakerRepository.save(any()) }
+    }
+
+    @Test
+    fun `skal avvise fullmektig når en fullmektig allerede er lagret uten ny historikk eller lagring`() {
+        // Arrange
+        val brevmottaker = lagBrevmottakerDb(behandlingId = 200)
+        tillatAdressebeskyttelseskontroll()
+        every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns listOf(lagBrevmottakerDb(behandlingId = 200))
+
+        // Act & Assert
+        assertThatThrownBy { brevmottakerOppretter.opprettBrevmottaker(brevmottaker) }
+            .isInstanceOf(FunksjonellFeil::class.java)
+            .hasMessageContaining("Samme mottakertype")
+        verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
+        verify(exactly = 0) { brevmottakerRepository.save(any()) }
+    }
+
+    @Test
+    fun `skal godta utenlandsbruker sammen med verge uten å validere eldre mottakerfelt på nytt`() {
+        // Arrange
+        val eksisterendeMottaker = lagBrevmottakerDb(behandlingId = 200, type = MottakerType.VERGE, navn = "")
+        val nyMottaker =
+            lagBrevmottakerDb(
+                behandlingId = 200,
+                type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE,
+                landkode = "SE",
+                postnummer = "",
+                poststed = "",
+            )
+        val lagretMottaker = nyMottaker.copy(id = 2)
+        tillatAdressebeskyttelseskontroll()
+        every { brevmottakerRepository.finnBrevmottakerePåBehandling(200) } returns listOf(eksisterendeMottaker)
+        every { loggService.opprettBrevmottakerLogg(nyMottaker, false) } just runs
+        every { brevmottakerRepository.save(nyMottaker) } returns lagretMottaker
+
+        // Act
+        val resultat = brevmottakerOppretter.opprettBrevmottaker(nyMottaker)
+
+        // Assert
+        assertThat(resultat).isSameAs(lagretMottaker)
+        verify(exactly = 1) { loggService.opprettBrevmottakerLogg(nyMottaker, false) }
+        verify(exactly = 1) { brevmottakerRepository.save(nyMottaker) }
+    }
+
+    @Test
+    fun `skal avvise blanktegn i obligatoriske mottakerfelt uten historikk eller lagring`() {
+        // Arrange
+        val brevmottakere =
+            listOf(
+                lagBrevmottakerDb(behandlingId = 200, navn = " "),
+                lagBrevmottakerDb(behandlingId = 200, adresselinje1 = " "),
+                lagBrevmottakerDb(behandlingId = 200, postnummer = " "),
+                lagBrevmottakerDb(behandlingId = 200, poststed = " "),
+            )
+        tillatAdressebeskyttelseskontroll()
+
+        // Act & Assert
+        brevmottakere.forEach { brevmottaker ->
+            assertThatThrownBy { brevmottakerOppretter.opprettBrevmottaker(brevmottaker) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+        }
+        verify(exactly = 0) { loggService.opprettBrevmottakerLogg(any(), any()) }
+        verify(exactly = 0) { brevmottakerRepository.save(any()) }
+    }
+
+    private fun tillatAdressebeskyttelseskontroll() {
+        every {
+            validerBrevmottakerService.validerAtBehandlingIkkeInneholderStrengtFortroligePersonerMedManuelleBrevmottakere(any(), any(), any())
+        } just runs
     }
 }

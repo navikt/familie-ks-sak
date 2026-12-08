@@ -43,24 +43,38 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
     @Nested
     inner class LeggTilBrevmottaker {
         @Test
-        fun `skal lagre flere brevmottakere på behandlingen`() {
+        fun `skal lagre fullmektig og utenlandsbruker på samme behandling`() {
             // Arrange
             val dto = lagBrevmottakerDto(type = MottakerType.FULLMEKTIG)
 
             // Act
             controller.leggTilBrevmottaker(behandling.id, dto)
-            val respons = controller.leggTilBrevmottaker(behandling.id, dto.copy(type = MottakerType.VERGE))
+            val respons =
+                controller.leggTilBrevmottaker(
+                    behandling.id,
+                    dto.copy(type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE, landkode = "SE", postnummer = "", poststed = ""),
+                )
 
             // Assert
             assertThat(brevmottakerService.hentBrevmottakere(behandling.id).map { it.type })
-                .containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
-            assertThat(respons.body?.data?.map { it.type }).containsExactly(MottakerType.FULLMEKTIG, MottakerType.VERGE)
+                .containsExactly(MottakerType.FULLMEKTIG, MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE)
+            assertThat(respons.body?.data?.map { it.type }).containsExactly(MottakerType.FULLMEKTIG, MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE)
         }
 
         @Test
         fun `skal validere tilgang og lagre brevmottaker med ny id og trimmet postadresse`() {
             // Arrange
-            val dto = lagBrevmottakerDto(id = 123, postnummer = " 0661 ", poststed = " Oslo ")
+            val dto =
+                lagBrevmottakerDto(
+                    id = 123,
+                    type = MottakerType.FULLMEKTIG,
+                    navn = "  ${"N".repeat(76)}  ",
+                    adresselinje1 = " Gateveien ",
+                    adresselinje2 = " Leilighet 2 ",
+                    postnummer = " 0661 ",
+                    poststed = " Oslo ",
+                    landkode = "no",
+                )
 
             // Act
             controller.leggTilBrevmottaker(behandling.id, dto)
@@ -68,7 +82,18 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
             // Assert
             val lagret = brevmottakerService.hentBrevmottakere(behandling.id).single()
             assertThat(lagret.id).isPositive()
-            assertThat(BrevmottakerDto.fra(lagret)).isEqualTo(dto.copy(id = lagret.id, postnummer = "0661", poststed = "Oslo"))
+            assertThat(BrevmottakerDto.fra(lagret))
+                .isEqualTo(
+                    dto.copy(
+                        id = lagret.id,
+                        navn = "N".repeat(76),
+                        adresselinje1 = "Gateveien",
+                        adresselinje2 = "Leilighet 2",
+                        postnummer = "0661",
+                        poststed = "Oslo",
+                        landkode = "NO",
+                    ),
+                )
             verify(exactly = 1) {
                 tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(
                     behandlingId = behandling.id,
@@ -78,6 +103,50 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
                 )
             }
             verify(exactly = 1) { behandlingService.hentBehandling(behandling.id) }
+        }
+
+        @Test
+        fun `skal avvise navn med 81 råtegn uten å lagre mottakeren`() {
+            // Arrange
+            val dto = lagBrevmottakerDto(type = MottakerType.FULLMEKTIG, navn = " ${"N".repeat(79)} ")
+
+            // Act & Assert
+            assertThatThrownBy { controller.leggTilBrevmottaker(behandling.id, dto) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+                .hasMessageContaining("80 tegn")
+            assertThat(brevmottakerService.hentBrevmottakere(behandling.id)).isEmpty()
+        }
+
+        @Test
+        fun `skal avvise verge når fullmektig allerede er lagret og beholde fullmektigen`() {
+            // Arrange
+            val dto = lagBrevmottakerDto(type = MottakerType.FULLMEKTIG)
+            controller.leggTilBrevmottaker(behandling.id, dto)
+
+            // Act & Assert
+            assertThatThrownBy { controller.leggTilBrevmottaker(behandling.id, dto.copy(type = MottakerType.VERGE)) }
+                .isInstanceOf(FunksjonellFeil::class.java)
+                .hasMessageContaining("Fullmektig og verge")
+            assertThat(brevmottakerService.hentBrevmottakere(behandling.id).map { it.type }).containsExactly(MottakerType.FULLMEKTIG)
+        }
+
+        @Test
+        fun `skal avvise blanktegn i obligatoriske mottakerfelt uten å lagre`() {
+            // Arrange
+            val ugyldigeDtoer =
+                listOf(
+                    lagBrevmottakerDto(type = MottakerType.FULLMEKTIG, navn = " "),
+                    lagBrevmottakerDto(type = MottakerType.FULLMEKTIG, adresselinje1 = " "),
+                    lagBrevmottakerDto(type = MottakerType.FULLMEKTIG, postnummer = "  "),
+                    lagBrevmottakerDto(type = MottakerType.FULLMEKTIG, poststed = "   "),
+                )
+
+            // Act & Assert
+            ugyldigeDtoer.forEach { dto ->
+                assertThatThrownBy { controller.leggTilBrevmottaker(behandling.id, dto) }
+                    .isInstanceOf(FunksjonellFeil::class.java)
+                assertThat(brevmottakerService.hentBrevmottakere(behandling.id)).isEmpty()
+            }
         }
 
         @Test
@@ -113,7 +182,15 @@ class BrevmottakerControllerTest : OppslagSpringRunnerTest() {
             // Arrange
             val brevmottaker = brevmottakerService.opprettBrevmottaker(lagBrevmottakerDb(behandlingId = behandling.id))
             val gjenværendeBrevmottaker =
-                brevmottakerService.opprettBrevmottaker(lagBrevmottakerDb(behandlingId = behandling.id, type = MottakerType.VERGE))
+                brevmottakerService.opprettBrevmottaker(
+                    lagBrevmottakerDb(
+                        behandlingId = behandling.id,
+                        type = MottakerType.BRUKER_MED_UTENLANDSK_ADRESSE,
+                        landkode = "SE",
+                        postnummer = "",
+                        poststed = "",
+                    ),
+                )
 
             // Act
             val respons = controller.slettBrevmottaker(behandlingId = behandling.id, mottakerId = brevmottaker.id)
