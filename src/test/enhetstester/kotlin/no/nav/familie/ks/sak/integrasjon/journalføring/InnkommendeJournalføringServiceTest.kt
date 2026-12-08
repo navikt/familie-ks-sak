@@ -47,6 +47,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
@@ -270,6 +272,46 @@ class InnkommendeJournalføringServiceTest {
         // Assert
         verify(exactly = 1) { klageService.opprettKlage(fagsakId = any(), klageMottattDato = any()) }
         assertThat(klageDatoMottattSlot.captured).isEqualTo(datoMottatt.toLocalDate())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["NAV 34-00.08", "NAVp 34-00.08"])
+    fun `skal lagre søknadsinfo på behandlingen når journalposten har brevkode for søknad om kontantstøtte`(brevkode: String) {
+        // Arrange
+        val fagsak = lagFagsak()
+        val behandling = lagBehandling(fagsak = fagsak)
+        val personIdent = randomFnr()
+        val journalpost = lagJournalpost(personIdent = personIdent, journalpostId = "journalpostId", kanal = "SKAN_IM")
+
+        val request =
+            FerdigstillOppgaveKnyttJournalpostDto(
+                journalpostId = journalpost.journalpostId,
+                tilknyttedeBehandlinger =
+                    listOf(TilknyttetBehandling(JournalføringBehandlingstype.FØRSTEGANGSBEHANDLING, behandling.id.toString())),
+                opprettOgKnyttTilNyBehandling = false,
+                datoMottatt = LocalDateTime.now(),
+                bruker = NavnOgIdent("Navn navnesen", personIdent),
+            )
+
+        every { fagsakService.hentEllerOpprettFagsak(any()) } returns
+            lagMinimalFagsakResponsDto(
+                opprettetTidspunkt = fagsak.opprettetTidspunkt,
+                id = fagsak.id,
+                søkerFødselsnummer = fagsak.aktør.aktivFødselsnummer(),
+                status = fagsak.status,
+            )
+        every { behandlingService.hentBehandling(behandling.id) } returns behandling
+        every { integrasjonKlient.hentJournalpost(journalpost.journalpostId) } returns
+            journalpost.copy(dokumenter = journalpost.dokumenter!!.map { if (it.brevkode != null) it.copy(brevkode = brevkode) else it })
+        every { journalføringRepository.save(any()) } returns mockk()
+        every { behandlingSøknadsinfoService.lagreNedSøknadsinfo(any(), any()) } just runs
+        every { integrasjonKlient.ferdigstillOppgave(any()) } just runs
+
+        // Act
+        innkommendeJournalføringService.knyttJournalpostTilFagsakOgFerdigstillOppgave(request = request, oppgaveId = 1L)
+
+        // Assert
+        verify(exactly = 1) { behandlingSøknadsinfoService.lagreNedSøknadsinfo(any(), behandling) }
     }
 
     @Nested
