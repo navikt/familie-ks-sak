@@ -10,6 +10,7 @@ import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.VedtakService
 import no.nav.familie.ks.sak.kjerne.brev.BrevService
 import no.nav.familie.ks.sak.kjerne.brev.GenererBrevService
+import no.nav.familie.ks.sak.kjerne.brev.mottaker.BrevmottakerRegistreringValidering
 import no.nav.familie.ks.sak.kjerne.fagsak.FagsakService
 import no.nav.familie.ks.sak.sikkerhet.AuditLoggerEvent
 import no.nav.familie.ks.sak.sikkerhet.SikkerhetContext
@@ -98,10 +99,16 @@ class BrevController(
             handling = SENDE_BREV_HANDLING,
         )
 
+        BrevmottakerRegistreringValidering.validerFagsakMottakere(manueltBrevDto.manuelleBrevmottakere)
+        val trimmetManueltBrevDto =
+            manueltBrevDto.copy(
+                manuelleBrevmottakere = manueltBrevDto.manuelleBrevmottakere.map { it.medTrimmedeFelter() },
+            )
+
         val fagsak = fagsakService.hentFagsak(fagsakId)
 
         brevService.sendBrev(
-            manueltBrevDto = brevService.leggTilEnhet(fagsak.id, manueltBrevDto),
+            manueltBrevDto = brevService.leggTilEnhet(fagsak.id, trimmetManueltBrevDto),
             fagsak = fagsak,
         )
 
