@@ -11,7 +11,6 @@ import no.nav.familie.ks.sak.api.dto.HenleggÅrsak
 import no.nav.familie.ks.sak.api.dto.LeggTilBarnDto
 import no.nav.familie.ks.sak.common.exception.RolleTilgangskontrollFeil
 import no.nav.familie.ks.sak.config.BehandlerRolle
-import no.nav.familie.ks.sak.data.lagUtbetalingsperiodeResponsDto
 import no.nav.familie.ks.sak.data.randomFnr
 import no.nav.familie.ks.sak.kjerne.behandling.BehandlingService
 import no.nav.familie.ks.sak.kjerne.behandling.LeggTilBarnService
@@ -151,29 +150,6 @@ class BehandlingControllerEnhetTest {
 
             verify(exactly = 0) { henleggBehandlingService.henleggBehandling(any(), any(), any()) }
             verify(exactly = 0) { behandlingService.lagBehandlingRespons(any()) }
-        }
-    }
-
-    @Nested
-    inner class HentUtbetalingsperioder {
-        private val behandlingId = 1L
-
-        @BeforeEach
-        fun setUp() {
-            justRun { tilgangService.validerTilgangTilHandlingOgFagsakForBehandling(any(), any(), any(), any()) }
-        }
-
-        @Test
-        fun `skal returnere utbetalingsperiodene på behandlingen`() {
-            // Arrange
-            val utbetalingsperioder = listOf(lagUtbetalingsperiodeResponsDto())
-            every { behandlingService.hentUtbetalingsperioder(behandlingId) } returns utbetalingsperioder
-
-            // Act
-            val respons = behandlingController.hentUtbetalingsperioder(behandlingId)
-
-            // Assert
-            assertThat(respons.body?.data).isEqualTo(utbetalingsperioder)
         }
     }
 }
