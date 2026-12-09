@@ -38,7 +38,6 @@ data class BehandlingResponsDto(
     val personResultater: List<PersonResultatResponsDto>,
     val utbetalingsperioder: List<UtbetalingsperiodeResponsDto>,
     val personerMedAndelerTilkjentYtelse: List<PersonerMedAndelerResponsDto>,
-    val endretUtbetalingAndeler: List<EndretUtbetalingAndelResponsDto>,
     val overgangsordningAndeler: List<OvergangsordningAndelDto>,
     val endringstidspunkt: LocalDate?,
     val sisteVedtaksperiodeVisningDato: LocalDate?,

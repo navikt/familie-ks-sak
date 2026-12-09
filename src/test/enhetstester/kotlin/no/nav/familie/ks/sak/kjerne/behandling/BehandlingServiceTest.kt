@@ -156,10 +156,6 @@ class BehandlingServiceTest {
             mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
                 .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandling.id)
         } returns emptyList()
-        every {
-            mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
-                .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandling.id)
-        } returns emptyList()
         every { mockVedtaksperiodeService.finnSisteVedtaksperiodeVisningsdatoForBehandling(any()) } returns null
         every { mockSanityService.hentSanityBegrunnelser() } returns emptyList()
         every { mockKompetanseRepository.findByBehandlingId(any()) } returns emptyList()

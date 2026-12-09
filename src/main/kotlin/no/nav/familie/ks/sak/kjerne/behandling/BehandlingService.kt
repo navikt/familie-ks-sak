@@ -33,7 +33,6 @@ import no.nav.familie.ks.sak.kjerne.behandling.steg.vilkårsvurdering.Vilkårsvu
 import no.nav.familie.ks.sak.kjerne.beregning.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ks.sak.kjerne.beregning.domene.AndelTilkjentYtelse
 import no.nav.familie.ks.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
-import no.nav.familie.ks.sak.kjerne.endretutbetaling.domene.tilEndretUtbetalingAndelResponsDto
 import no.nav.familie.ks.sak.kjerne.eøs.kompetanse.domene.KompetanseRepository
 import no.nav.familie.ks.sak.kjerne.eøs.utenlandskperiodebeløp.UtenlandskPeriodebeløpRepository
 import no.nav.familie.ks.sak.kjerne.eøs.valutakurs.ValutakursRepository
@@ -153,11 +152,6 @@ class BehandlingService(
             personopplysningGrunnlag?.let { andelTilkjentYtelseMedEndreteUtbetalinger.tilUtbetalingsperiodeResponsDto(personopplysningGrunnlag = it, adopsjonerIBehandling = adopsjonerIBehandling) }
                 ?: emptyList()
 
-        val endreteUtbetalingerMedAndeler =
-            andelerTilkjentYtelseOgEndreteUtbetalingerService
-                .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandlingId)
-                .map { it.tilEndretUtbetalingAndelResponsDto() }
-
         val overgangsordningAndeler = overgangsordningAndelService.hentOvergangsordningAndeler(behandlingId).map { it.tilOvergangsordningAndelDto() }
 
         val endringstidspunkt = endringstidspunktService.finnEndringstidspunktForBehandling(behandling)
@@ -180,7 +174,6 @@ class BehandlingService(
             personResultater = personResultater,
             personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
             utbetalingsperioder = utbetalingsperioder,
-            endretUtbetalingAndeler = endreteUtbetalingerMedAndeler,
             overgangsordningAndeler = overgangsordningAndeler,
             endringstidspunkt = endringstidspunkt,
             sisteVedtaksperiodeVisningDato = sisteVedtaksperiodeVisningDato,

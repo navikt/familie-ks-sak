@@ -4,7 +4,6 @@ import no.nav.familie.ks.sak.api.dto.ArbeidsfordelingResponsDto
 import no.nav.familie.ks.sak.api.dto.BehandlingPåVentDto
 import no.nav.familie.ks.sak.api.dto.BehandlingResponsDto
 import no.nav.familie.ks.sak.api.dto.BehandlingStegTilstandResponsDto
-import no.nav.familie.ks.sak.api.dto.EndretUtbetalingAndelResponsDto
 import no.nav.familie.ks.sak.api.dto.ManglendeSvalbardmerkingDto
 import no.nav.familie.ks.sak.api.dto.OvergangsordningAndelDto
 import no.nav.familie.ks.sak.api.dto.PersonResponsDto
@@ -42,7 +41,6 @@ object BehandlingMapper {
         personResultater: Set<PersonResultat>?,
         personerMedAndelerTilkjentYtelse: List<PersonerMedAndelerResponsDto>,
         utbetalingsperioder: List<UtbetalingsperiodeResponsDto>,
-        endretUtbetalingAndeler: List<EndretUtbetalingAndelResponsDto>,
         overgangsordningAndeler: List<OvergangsordningAndelDto>,
         endringstidspunkt: LocalDate,
         sisteVedtaksperiodeVisningDato: LocalDate?,
@@ -86,7 +84,6 @@ object BehandlingMapper {
                 ?.let { BehandlingPåVentDto(it.frist!!, it.årsak!!) },
         personerMedAndelerTilkjentYtelse = personerMedAndelerTilkjentYtelse,
         utbetalingsperioder = utbetalingsperioder,
-        endretUtbetalingAndeler = endretUtbetalingAndeler,
         overgangsordningAndeler = overgangsordningAndeler,
         endringstidspunkt = utledEndringstidpunkt(endringstidspunkt, behandling),
         sisteVedtaksperiodeVisningDato = sisteVedtaksperiodeVisningDato,
