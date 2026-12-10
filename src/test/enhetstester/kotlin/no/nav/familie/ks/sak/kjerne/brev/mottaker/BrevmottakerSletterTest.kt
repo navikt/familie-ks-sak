@@ -10,7 +10,7 @@ import no.nav.familie.ks.sak.datagenerator.lagBrevmottakerDb
 import no.nav.familie.ks.sak.kjerne.logg.LoggService
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
-import org.springframework.data.repository.findByIdOrNull
+import java.util.Optional
 
 class BrevmottakerSletterTest {
     private val brevmottakerRepository = mockk<BrevmottakerRepository>()
@@ -26,7 +26,7 @@ class BrevmottakerSletterTest {
         // Arrange
         val brevmottaker = lagBrevmottakerDb(id = 200, behandlingId = 1)
 
-        every { brevmottakerRepository.findByIdOrNull(200) } returns brevmottaker
+        every { brevmottakerRepository.findById(200) } returns Optional.of(brevmottaker)
         every { loggService.opprettBrevmottakerLogg(brevmottaker, true) } just runs
         every { brevmottakerRepository.deleteById(200) } just runs
 
@@ -41,7 +41,7 @@ class BrevmottakerSletterTest {
     @Test
     fun `skal verken logge eller slette når brevmottakeren ikke finnes`() {
         // Arrange
-        every { brevmottakerRepository.findByIdOrNull(404) } returns null
+        every { brevmottakerRepository.findById(404) } returns Optional.empty()
 
         // Act & Assert
         assertThatThrownBy { brevmottakerSletter.slettBrevmottaker(behandlingId = 1, id = 404) }
@@ -56,7 +56,7 @@ class BrevmottakerSletterTest {
     fun `skal verken logge eller slette når brevmottakeren tilhører en annen behandling`() {
         // Arrange
         val brevmottaker = lagBrevmottakerDb(id = 200, behandlingId = 2)
-        every { brevmottakerRepository.findByIdOrNull(200) } returns brevmottaker
+        every { brevmottakerRepository.findById(200) } returns Optional.of(brevmottaker)
 
         // Act & Assert
         assertThatThrownBy { brevmottakerSletter.slettBrevmottaker(behandlingId = 1, id = 200) }
