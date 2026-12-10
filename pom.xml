@@ -67,7 +67,7 @@
         <rest-assured.version>7.0.0</rest-assured.version>
         <mock-oauth2-server.version>7.0.2</mock-oauth2-server.version>
         <testcontainers.postgresql.version>1.21.4</testcontainers.postgresql.version>
-        <mockk.version>1.14.12</mockk.version>
+        <mockk.version>1.14.13</mockk.version>
         <wiremock.version>3.13.2</wiremock.version>
         <springmockk.version>4.0.2</springmockk.version>
 
