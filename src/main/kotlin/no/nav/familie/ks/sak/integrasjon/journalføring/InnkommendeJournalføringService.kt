@@ -230,7 +230,7 @@ class InnkommendeJournalføringService(
         kontantstøtteBehandlinger: List<Behandling>,
         journalpost: Journalpost,
     ) {
-        val erSøknad = journalpost.dokumenter?.any { it.brevkode == SØKNADSKODE_KONTANTSTØTTE } ?: false
+        val erSøknad = journalpost.dokumenter?.any { it.brevkode in BREVKODER_FOR_SØKNAD } ?: false
 
         // TODO: Finne ut hvordan man kan knytte journalpost til ekstern behandling, nå funker det kun med interne behandlinger
         kontantstøtteBehandlinger.forEach {
@@ -355,5 +355,8 @@ class InnkommendeJournalføringService(
     companion object {
         const val NAV_NO = "NAV_NO"
         const val SØKNADSKODE_KONTANTSTØTTE = "NAV 34-00.08"
+        const val SØKNADSKODE_KONTANTSTØTTE_PAPIR = "NAVp 34-00.08"
+
+        private val BREVKODER_FOR_SØKNAD = setOf(SØKNADSKODE_KONTANTSTØTTE, SØKNADSKODE_KONTANTSTØTTE_PAPIR)
     }
 }
