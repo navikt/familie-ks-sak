@@ -355,7 +355,8 @@ class InnkommendeJournalføringService(
     companion object {
         const val NAV_NO = "NAV_NO"
         const val SØKNADSKODE_KONTANTSTØTTE = "NAV 34-00.08"
+        const val SØKNADSKODE_KONTANTSTØTTE_PAPIR = "NAVp 34-00.08"
 
-        private val BREVKODER_FOR_SØKNAD = setOf(SØKNADSKODE_KONTANTSTØTTE, "NAVp 34-00.08")
+        private val BREVKODER_FOR_SØKNAD = setOf(SØKNADSKODE_KONTANTSTØTTE, SØKNADSKODE_KONTANTSTØTTE_PAPIR)
     }
 }
