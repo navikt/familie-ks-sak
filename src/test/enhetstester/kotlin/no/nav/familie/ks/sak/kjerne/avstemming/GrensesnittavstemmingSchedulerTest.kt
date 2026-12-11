@@ -3,16 +3,17 @@ package no.nav.familie.ks.sak.kjerne.avstemming
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
-import io.mockk.slot
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.ks.sak.common.EnvService
-import no.nav.familie.ks.sak.common.util.erHelligdag
+import no.nav.familie.ks.sak.common.TestClockProvider
 import no.nav.familie.ks.sak.config.TaskRepositoryWrapper
 import no.nav.familie.ks.sak.kjerne.avstemming.domene.GrensesnittavstemmingTaskDto
 import no.nav.familie.leader.LeaderClient
 import no.nav.familie.prosessering.domene.Task
-import org.junit.jupiter.api.Assertions.assertEquals
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -22,191 +23,157 @@ internal class GrensesnittavstemmingSchedulerTest {
     private val taskService = mockk<TaskRepositoryWrapper>()
     private val envService = mockk<EnvService>()
 
-    private val grensesnittavstemmingScheduler = GrensesnittavstemmingScheduler(taskService, envService)
+    private val ferdigeTasker = mutableListOf<Task>()
+    private val opprettedeTasker = mutableListOf<Task>()
 
     @BeforeEach
     fun setup() {
         mockkStatic(LeaderClient::class)
-        mockkStatic(LocalDate::erHelligdag)
 
-        every { LocalDate.now().erHelligdag() } returns false
         every { LeaderClient.isLeader() } returns true
         every { envService.erLokal() } returns true
+        every { taskService.finnTasksMedStatus(any(), any(), any()) } answers { ferdigeTasker.toList() }
+    }
+
+    @AfterEach
+    fun tearDown() {
+        unmockkStatic(LeaderClient::class)
     }
 
     @Test
-    fun `utfør skal utføre scheduler når det ikke finnes ferdige tasker`() {
+    fun `skal opprette task fra i går til i dag når det ikke finnes ferdige tasker`() {
         // Arrange
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns emptyList()
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val onsdag = LocalDate.of(2026, 3, 25)
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(onsdag)
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        assertEquals(LocalDate.now().minusDays(1).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.now().atStartOfDay(), taskData.tom)
+        assertThat(opprettedePerioder()).containsExactly(LocalDate.of(2026, 3, 24) to onsdag)
     }
 
     @Test
-    fun `utfør skal utføre scheduler når det finnes siste ferdig task`() {
+    fun `skal ta med helgen når scheduler kjører på mandag`() {
         // Arrange
-        // siste kjørte task er på tirsdag for fom mandag 28.11.2022 00:00 og tom tirsdag 29.11.2022 00:00
-        val fom = LocalDate.of(2022, 12, 1) // torsdag
-        val tom = fom.plusDays(1) // tirsdag
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val fredag = LocalDate.of(2026, 3, 27)
+        val mandag = LocalDate.of(2026, 3, 30)
+        ferdigeTasker.add(lagFerdigTask(fom = LocalDate.of(2026, 3, 26), tom = fredag))
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(mandag)
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        assertEquals(LocalDate.of(2022, 12, 2).atStartOfDay(), taskData.fom) // fredag
-        assertEquals(LocalDate.of(2022, 12, 5).atStartOfDay(), taskData.tom) // mandag
+        assertThat(opprettedePerioder()).containsExactly(fredag to mandag)
     }
 
     @Test
-    fun `utfør skal utføre scheduler når scheduler kjører på mandag`() {
+    fun `skal ikke opprette task på fast helligdag`() {
         // Arrange
-        // siste kjørte task er på fredag for fom torsdag 24.11.2022 00:00 og tom fredag 25.11.2022 00:00
-        val fom = LocalDate.of(2022, 11, 24)
-        val tom = fom.plusDays(1)
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val førsteJuledag = LocalDate.of(2026, 12, 25)
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
-
-        // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        // siden 26.11.2022, 27.11.2022 er helg
-        assertEquals(LocalDate.of(2022, 11, 25).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.of(2022, 11, 28).atStartOfDay(), taskData.tom)
-    }
-
-    @Test
-    fun `utfør skal ikke utføre scheduler dersom det er helligdag`() {
-        // Arrange
-        every { LocalDate.now().erHelligdag() } returns true
-
-        // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(førsteJuledag)
 
         // Assert
         verify(exactly = 0) { taskService.finnTasksMedStatus(any(), any(), any()) }
+        assertThat(opprettedeTasker).isEmpty()
     }
 
     @Test
-    fun `utfør skal utføre scheduler når scheduler kjører på siste dag i desember, tom blir 2 januar`() {
+    fun `skal opprette sammenhengende perioder som aldri slutter etter kjøredagen gjennom påsken`() {
         // Arrange
-        // siste kjørte task er for fom 30.12.2022 00:00 og tom 31.12.2022 00:00
-        val fom = LocalDate.of(2022, 12, 30)
-        val tom = fom.plusDays(1)
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val tirsdagFørPåske = LocalDate.of(2026, 3, 31)
+        val onsdagFørPåske = LocalDate.of(2026, 4, 1)
+        val skjærtorsdag = LocalDate.of(2026, 4, 2)
+        val langfredag = LocalDate.of(2026, 4, 3)
+        val andrePåskedag = LocalDate.of(2026, 4, 6)
+        val tirsdagEtterPåske = LocalDate.of(2026, 4, 7)
+        val onsdagEtterPåske = LocalDate.of(2026, 4, 8)
+        val kjøredager = listOf(onsdagFørPåske, skjærtorsdag, langfredag, andrePåskedag, tirsdagEtterPåske, onsdagEtterPåske)
+        ferdigeTasker.add(lagFerdigTask(fom = LocalDate.of(2026, 3, 30), tom = tirsdagFørPåske))
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjøredager.forEach { kjøredag -> kjørScheduler(dagensDato = kjøredag, opprettetTaskBlirFerdig = true) }
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        // siden 1. Januar er en heligdag
-        assertEquals(LocalDate.of(2022, 12, 31).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.of(2023, 1, 2).atStartOfDay(), taskData.tom)
+        assertThat(opprettedePerioder()).containsExactly(
+            tirsdagFørPåske to onsdagFørPåske,
+            onsdagFørPåske to skjærtorsdag,
+            skjærtorsdag to langfredag,
+            langfredag to andrePåskedag,
+            andrePåskedag to tirsdagEtterPåske,
+            tirsdagEtterPåske to onsdagEtterPåske,
+        )
     }
 
     @Test
-    fun `utfør skal utføre scheduler når scheduler kjører på siste dag i april, tom blir 2 mai`() {
+    fun `skal ta med dagen som mangler når gårsdagens task ikke ble ferdig`() {
         // Arrange
-        // siste kjørte task er for fom 29.04.2022 00:00 og tom 30.04.2022 00:00
-        val fom = LocalDate.of(2022, 4, 29)
-        val tom = fom.plusDays(1)
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val mandag = LocalDate.of(2026, 3, 23)
+        val onsdag = LocalDate.of(2026, 3, 25)
+        ferdigeTasker.add(lagFerdigTask(fom = LocalDate.of(2026, 3, 20), tom = mandag))
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(onsdag)
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        // siden 1. Mai er en heligdag
-        assertEquals(LocalDate.of(2022, 4, 30).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.of(2022, 5, 2).atStartOfDay(), taskData.tom)
+        assertThat(opprettedePerioder()).containsExactly(mandag to onsdag)
     }
 
     @Test
-    fun `utfør skal utføre scheduler når scheduler kjører på 16 mai, tom blir 18 mai`() {
+    fun `skal ikke opprette task når forrige periode slutter i dag`() {
         // Arrange
-        // siste kjørte task er for fom 15.05.2022 00:00 og tom 16.05.2022 00:00
-        val fom = LocalDate.of(2022, 5, 15)
-        val tom = fom.plusDays(1)
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val onsdag = LocalDate.of(2026, 3, 25)
+        ferdigeTasker.add(lagFerdigTask(fom = LocalDate.of(2026, 3, 24), tom = onsdag))
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(onsdag)
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        // siden 17. Mai er en heligdag
-        assertEquals(LocalDate.of(2022, 5, 16).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.of(2022, 5, 18).atStartOfDay(), taskData.tom)
+        assertThat(opprettedeTasker).isEmpty()
     }
 
     @Test
-    fun `utfør skal utføre scheduler når scheduler kjører på 24 desember, tom blir 27 desember`() {
+    fun `skal ikke opprette task når forrige periode slutter etter dagens dato`() {
         // Arrange
-        // siste kjørte task er for fom 23.12.2022 00:00 og tom 24.12.2022 00:00
-        val fom = LocalDate.of(2022, 12, 23)
-        val tom = fom.plusDays(1)
-        every { taskService.finnTasksMedStatus(any(), any(), any()) } returns listOf(lagTask(fom, tom))
-        val taskDataSlot = slot<Task>()
-        every { taskService.save(capture(taskDataSlot)) } returns mockk()
+        val onsdag = LocalDate.of(2026, 3, 25)
+        ferdigeTasker.add(lagFerdigTask(fom = LocalDate.of(2026, 3, 30), tom = LocalDate.of(2026, 3, 31)))
 
         // Act
-        grensesnittavstemmingScheduler.utfør()
+        kjørScheduler(onsdag)
 
         // Assert
-        verify(exactly = 1) { taskService.finnTasksMedStatus(any(), any(), any()) }
-        verify(exactly = 1) { taskService.save(any()) }
-
-        val taskData = jsonMapper.readValue(taskDataSlot.captured.payload, GrensesnittavstemmingTaskDto::class.java)
-        // siden 25. desember og 26.desember er heligdager
-        assertEquals(LocalDate.of(2022, 12, 24).atStartOfDay(), taskData.fom)
-        assertEquals(LocalDate.of(2022, 12, 27).atStartOfDay(), taskData.tom)
+        assertThat(opprettedeTasker).isEmpty()
     }
 
-    private fun lagTask(
+    private fun kjørScheduler(
+        dagensDato: LocalDate,
+        opprettetTaskBlirFerdig: Boolean = false,
+    ) {
+        every { taskService.save(any()) } answers {
+            val task = firstArg<Task>().copy(opprettetTid = dagensDato.atTime(8, 0))
+            opprettedeTasker.add(task)
+            if (opprettetTaskBlirFerdig) ferdigeTasker.add(task)
+            task
+        }
+
+        GrensesnittavstemmingScheduler(
+            taskService = taskService,
+            envService = envService,
+            clockProvider = TestClockProvider.lagClockProviderMedFastTidspunkt(dagensDato),
+        ).utfør()
+    }
+
+    private fun opprettedePerioder(): List<Pair<LocalDate, LocalDate>> =
+        opprettedeTasker
+            .map { jsonMapper.readValue(it.payload, GrensesnittavstemmingTaskDto::class.java) }
+            .map { it.fom.toLocalDate() to it.tom.toLocalDate() }
+
+    private fun lagFerdigTask(
         fom: LocalDate,
         tom: LocalDate,
     ) = Task(
         type = GrensesnittavstemmingTask.TASK_STEP_TYPE,
         payload = jsonMapper.writeValueAsString(GrensesnittavstemmingTaskDto(fom.atStartOfDay(), tom.atStartOfDay(), UUID.randomUUID())),
-    )
+    ).copy(opprettetTid = tom.atTime(8, 0))
 }
