@@ -64,7 +64,6 @@ class SaksbehandlerContextTest {
             // Arrange
             val saksbehandler =
                 Saksbehandler(
-                    azureId = UUID.randomUUID(),
                     navIdent = "navIdent",
                     fornavn = "fornavn",
                     etternavn = "etternavn",

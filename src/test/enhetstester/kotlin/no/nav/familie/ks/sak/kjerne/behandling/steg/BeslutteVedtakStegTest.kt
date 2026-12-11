@@ -85,7 +85,7 @@ class BeslutteVedtakStegTest {
         every { taskService.save(any()) } returns mockk()
         every { genererBrevService.genererBrevForBehandling(any()) } returns ByteArray(200)
         every { integrasjonKlient.hentSaksbehandler(any()) } returns
-            Saksbehandler(azureId = UUID.randomUUID(), navIdent = "Z999999", fornavn = "Fornavn", etternavn = "Etternavn", enhet = "4812")
+            Saksbehandler(navIdent = "Z999999", fornavn = "Fornavn", etternavn = "Etternavn", enhet = "4812")
     }
 
     @AfterEach
