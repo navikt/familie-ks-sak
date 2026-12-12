@@ -37,6 +37,7 @@ import no.nav.familie.ks.sak.kjerne.behandling.steg.registrersøknad.domene.Søk
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.domene.VedtakRepository
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vedtak.vedtaksperiode.VedtaksperiodeService
 import no.nav.familie.ks.sak.kjerne.behandling.steg.vilkårsvurdering.VilkårsvurderingService
+import no.nav.familie.ks.sak.kjerne.beregning.AndelTilkjentYtelseMedEndreteUtbetalinger
 import no.nav.familie.ks.sak.kjerne.beregning.AndelerTilkjentYtelseOgEndreteUtbetalingerService
 import no.nav.familie.ks.sak.kjerne.beregning.domene.AndelTilkjentYtelseRepository
 import no.nav.familie.ks.sak.kjerne.eøs.kompetanse.domene.KompetanseRepository
@@ -154,10 +155,6 @@ class BehandlingServiceTest {
             )
         every {
             mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
-                .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandling.id)
-        } returns emptyList()
-        every {
-            mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
                 .finnEndreteUtbetalingerMedAndelerTilkjentYtelse(behandling.id)
         } returns emptyList()
         every { mockVedtaksperiodeService.finnSisteVedtaksperiodeVisningsdatoForBehandling(any()) } returns null
@@ -195,6 +192,31 @@ class BehandlingServiceTest {
         assertNotNull(behandlingResponsDto.søknadsgrunnlag)
         assertTrue { behandlingResponsDto.personerMedAndelerTilkjentYtelse.isNotEmpty() }
         assertNull(behandlingResponsDto.endringstidspunkt)
+    }
+
+    @Test
+    fun `hentUtbetalingsperioder - skal lage utbetalingsperioder fra andelene på behandlingen`() {
+        // Arrange
+        val andel = lagAndelTilkjentYtelse(behandling = behandling, aktør = søker)
+        every { mockPersonopplysningGrunnlagService.finnAktivPersonopplysningGrunnlag(behandling.id) } returns
+            lagPersonopplysningGrunnlag(
+                behandlingId = behandling.id,
+                søkerPersonIdent = søkersIdent,
+                søkerAktør = søker,
+            )
+        every {
+            mockAndelerTilkjentYtelseOgEndreteUtbetalingerService
+                .finnAndelerTilkjentYtelseMedEndreteUtbetalinger(behandling.id)
+        } returns listOf(AndelTilkjentYtelseMedEndreteUtbetalinger(andel, emptyList()))
+
+        // Act
+        val utbetalingsperioder = behandlingService.hentUtbetalingsperioder(behandling.id)
+
+        // Assert
+        val utbetalingsperiode = utbetalingsperioder.single()
+        assertThat(utbetalingsperiode.utbetaltPerMnd).isEqualTo(andel.kalkulertUtbetalingsbeløp)
+        val utbetalingsperiodeDetalj = utbetalingsperiode.utbetalingsperiodeDetaljer.single()
+        assertThat(utbetalingsperiodeDetalj.person.personIdent).isEqualTo(søkersIdent)
     }
 
     @Test
