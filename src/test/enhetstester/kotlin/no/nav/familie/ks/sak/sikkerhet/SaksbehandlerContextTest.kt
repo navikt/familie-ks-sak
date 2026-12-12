@@ -12,7 +12,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import java.util.UUID
 
 class SaksbehandlerContextTest {
     private val mockIntegrasjonKlient = mockk<IntegrasjonKlient>()
@@ -64,7 +63,6 @@ class SaksbehandlerContextTest {
             // Arrange
             val saksbehandler =
                 Saksbehandler(
-                    azureId = UUID.randomUUID(),
                     navIdent = "navIdent",
                     fornavn = "fornavn",
                     etternavn = "etternavn",
