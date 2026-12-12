@@ -167,13 +167,22 @@ class EndretUtbetalingAndelControllerTest : OppslagSpringRunnerTest() {
             } Then {
                 statusCode(HttpStatus.OK.value())
                 body("data.behandlingId", Is(behandling.id.toInt()))
-                body("data.endretUtbetalingAndeler[0].id", Is(lagretTomEndretUtbetalingAndel.id.toInt()))
-                body("data.endretUtbetalingAndeler[0].prosent", Is(0))
-                body("data.endretUtbetalingAndeler[0].fom", Is("2024-08"))
-                body("data.endretUtbetalingAndeler[0].tom", Is("2024-08"))
-                body("data.endretUtbetalingAndeler[0].årsak", Is("FULLTIDSPLASS_I_BARNEHAGE_AUGUST_2024"))
                 body("status", Is("SUKSESS"))
                 body("melding", Is("Innhenting av data var vellykket"))
+            }
+
+            Given {
+                header("Authorization", "Bearer $token")
+            } When {
+                get("$controllerUrl/behandling/${behandling.id}")
+            } Then {
+                statusCode(HttpStatus.OK.value())
+                body("data[0].id", Is(lagretTomEndretUtbetalingAndel.id.toInt()))
+                body("data[0].prosent", Is(0))
+                body("data[0].fom", Is("2024-08"))
+                body("data[0].tom", Is("2024-08"))
+                body("data[0].årsak", Is("FULLTIDSPLASS_I_BARNEHAGE_AUGUST_2024"))
+                body("status", Is("SUKSESS"))
             }
         }
 
@@ -276,9 +285,18 @@ class EndretUtbetalingAndelControllerTest : OppslagSpringRunnerTest() {
             } Then {
                 statusCode(HttpStatus.OK.value())
                 body("data.behandlingId", Is(behandling.id.toInt()))
-                body("data.endretUtbetalingAndeler", Is(emptyList<EndretUtbetalingAndelResponsDto>()))
                 body("status", Is("SUKSESS"))
                 body("melding", Is("Innhenting av data var vellykket"))
+            }
+
+            Given {
+                header("Authorization", "Bearer $token")
+            } When {
+                get("$controllerUrl/behandling/${behandling.id}")
+            } Then {
+                statusCode(HttpStatus.OK.value())
+                body("data", Is(emptyList<EndretUtbetalingAndelResponsDto>()))
+                body("status", Is("SUKSESS"))
             }
         }
 
@@ -340,12 +358,21 @@ class EndretUtbetalingAndelControllerTest : OppslagSpringRunnerTest() {
             } Then {
                 statusCode(HttpStatus.OK.value())
                 body("data.behandlingId", Is(behandling.id.toInt()))
-                body("data.endretUtbetalingAndeler[0].prosent", Is(nullValue()))
-                body("data.endretUtbetalingAndeler[0].fom", Is(nullValue()))
-                body("data.endretUtbetalingAndeler[0].tom", Is(nullValue()))
-                body("data.endretUtbetalingAndeler[0].årsak", Is(nullValue()))
                 body("status", Is("SUKSESS"))
                 body("melding", Is("Innhenting av data var vellykket"))
+            }
+
+            Given {
+                header("Authorization", "Bearer $token")
+            } When {
+                get("$controllerUrl/behandling/${behandling.id}")
+            } Then {
+                statusCode(HttpStatus.OK.value())
+                body("data[0].prosent", Is(nullValue()))
+                body("data[0].fom", Is(nullValue()))
+                body("data[0].tom", Is(nullValue()))
+                body("data[0].årsak", Is(nullValue()))
+                body("status", Is("SUKSESS"))
             }
         }
 
