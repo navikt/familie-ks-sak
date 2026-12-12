@@ -1,6 +1,7 @@
 package no.nav.familie.ks.sak.api.dto
 
 import no.nav.familie.ks.sak.kjerne.brev.mottaker.BrevmottakerDb
+import no.nav.familie.ks.sak.kjerne.brev.mottaker.BrevmottakerRegistreringValidering
 import no.nav.familie.ks.sak.kjerne.brev.mottaker.MottakerType
 
 data class BrevmottakerDto(
@@ -13,16 +14,30 @@ data class BrevmottakerDto(
     val poststed: String,
     val landkode: String,
 ) {
-    fun tilDomene(behandlingId: Long) =
-        BrevmottakerDb(
+    fun tilDomene(behandlingId: Long): BrevmottakerDb {
+        BrevmottakerRegistreringValidering.validerFelter(this)
+        val trimmetMottaker = medTrimmedeFelter()
+
+        return BrevmottakerDb(
             behandlingId = behandlingId,
             type = type,
-            navn = navn,
-            adresselinje1 = adresselinje1,
-            adresselinje2 = adresselinje2,
+            navn = trimmetMottaker.navn,
+            adresselinje1 = trimmetMottaker.adresselinje1,
+            adresselinje2 = trimmetMottaker.adresselinje2,
+            postnummer = trimmetMottaker.postnummer,
+            poststed = trimmetMottaker.poststed,
+            landkode = trimmetMottaker.landkode,
+        )
+    }
+
+    fun medTrimmedeFelter(): BrevmottakerDto =
+        copy(
+            navn = navn.trim(),
+            adresselinje1 = adresselinje1.trim(),
+            adresselinje2 = adresselinje2?.trim(),
             postnummer = postnummer.trim(),
             poststed = poststed.trim(),
-            landkode = landkode,
+            landkode = landkode.trim().uppercase(),
         )
 
     companion object {
