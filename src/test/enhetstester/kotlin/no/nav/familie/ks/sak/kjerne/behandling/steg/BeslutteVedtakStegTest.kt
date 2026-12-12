@@ -39,7 +39,6 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.math.BigDecimal
-import java.util.UUID
 import org.hamcrest.CoreMatchers.`is` as Is
 
 class BeslutteVedtakStegTest {
@@ -85,7 +84,7 @@ class BeslutteVedtakStegTest {
         every { taskService.save(any()) } returns mockk()
         every { genererBrevService.genererBrevForBehandling(any()) } returns ByteArray(200)
         every { integrasjonKlient.hentSaksbehandler(any()) } returns
-            Saksbehandler(azureId = UUID.randomUUID(), navIdent = "Z999999", fornavn = "Fornavn", etternavn = "Etternavn", enhet = "4812")
+            Saksbehandler(navIdent = "Z999999", fornavn = "Fornavn", etternavn = "Etternavn", enhet = "4812")
     }
 
     @AfterEach
